@@ -453,3 +453,34 @@
   border-radius: 0.35rem;
   color: var(--text-primary);
 }
+
+/* Archival horizontal scrubber for embedded MuseScore sheet music */
+.score-preview-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 113, 108, 0.36) rgba(120, 113, 108, 0.08);
+}
+
+.score-preview-scroll::-webkit-scrollbar {
+  height: 12px;
+}
+
+.score-preview-scroll::-webkit-scrollbar-track {
+  background: rgba(120, 113, 108, 0.08);
+}
+
+.score-preview-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 113, 108, 0.34);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.score-preview-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(87, 83, 78, 0.56);
+  border-width: 2px;
+}
+
+.score-preview-scroll::-webkit-scrollbar-thumb:active {
+  background-color: rgba(68, 64, 60, 0.78);
+  border-width: 2px;
+}

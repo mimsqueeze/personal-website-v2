@@ -3,11 +3,26 @@ import { Image } from "astro:assets";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import gsoCover from "@/assets/images/gamer-symphony-orchestra-cover.jpg";
 import cmsc389eClassPhoto from "@/assets/images/cmsc389e-class-photo.jpg";
+import { arrangedScores } from "@/data/scores";
+
+const initialScore = arrangedScores[0];
+const scoresJson = JSON.stringify(arrangedScores);
+
+function formatSec(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+}
+
+const initialDuration = formatSec(
+  initialScore.timeline[initialScore.timeline.length - 1]?.[2] ?? 0,
+);
 ---
 
 <BaseLayout
   title="Personal"
-  description="Life outside of work — violin with the Gamer Symphony Orchestra at UMD, teaching computer architecture in Minecraft, and personal interests."
+  description="Life outside of work — violin with the Gamer Symphony Orchestra at UMD, teaching computer architecture in Minecraft, and arranging sheet music."
 >
   <section class="mx-auto max-w-5xl px-6 pb-8 pt-14">
     <h1 class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
@@ -128,5 +143,718 @@ import cmsc389eClassPhoto from "@/assets/images/cmsc389e-class-photo.jpg";
         </div>
       </div>
     </article>
+
+    <article class="editorial-card overflow-hidden">
+      <div class="p-6 sm:p-7">
+        <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+          <h2 class="font-display text-2xl font-medium text-ink">
+            Music Arranging
+          </h2>
+          <span class="shrink-0 font-mono text-xs text-ink-muted">MuseScore Studio</span>
+        </div>
+        <p class="mt-0.5 text-sm font-medium text-accent">
+          <a
+            href="https://musescore.com/user/40414276"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:underline"
+          >
+            MuseScore · mimziwho ↗
+          </a>
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
+          In my free time, I transcribe and arrange video game soundtracks and favorite OSTs into
+          sheet music for piano, bass, and ensembles in MuseScore Studio — a hobby that also
+          inspired my open-source{" "}
+          <a
+            href="/projects"
+            class="font-medium text-ink underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-accent"
+          >
+            MuseScore tooling projects
+          </a>
+          . Pick an arrangement below to browse the engraved score or hit play.
+        </p>
+      </div>
+
+      <!-- Interactive Multi-Score Sheet Music Player -->
+      <div class="border-t border-hairline bg-[#f8f4e8]" data-score-preview>
+        <!-- Score Selector Tabs -->
+        <div
+          role="tablist"
+          aria-label="Choose a score arrangement to preview"
+          class="flex flex-wrap items-center gap-1.5 border-b border-stone-900/10 bg-[#ece6d8] px-5 py-2.5 sm:px-7"
+        >
+          {
+            arrangedScores.map((score, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-score-tab={score.id}
+                aria-selected={idx === 0 ? "true" : "false"}
+                class:list={[
+                  "inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
+                  idx === 0
+                    ? "border-stone-900 bg-stone-900 font-medium text-[#f8f4e8]"
+                    : "border-stone-900/15 bg-white/70 font-medium text-stone-700 hover:border-stone-900/30 hover:bg-white",
+                ]}
+              >
+                <span>{score.shortTitle}</span>
+                <span
+                  data-tab-sub
+                  class:list={[
+                    "font-mono text-[10px]",
+                    idx === 0 ? "text-stone-300" : "text-stone-500",
+                  ]}
+                >
+                  {score.sourceWork}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Playback & Metadata Header Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-stone-900/10 bg-[#f2ede0] px-5 py-2.5 sm:px-6 lg:flex-nowrap">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              data-score-play
+              aria-label={`Play ${initialScore.title}`}
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-stone-900 px-3 py-1.5 text-xs font-medium text-[#f8f4e8] transition-colors hover:bg-accent"
+            >
+              <svg
+                data-icon-play
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                class="h-3 w-3"
+                aria-hidden="true"
+              >
+                <path d="M4.25 3.1a.75.75 0 0 1 1.13-.65l7.25 4.4a.75.75 0 0 1 0 1.28l-7.25 4.4a.75.75 0 0 1-1.13-.64V3.1Z" />
+              </svg>
+              <svg
+                data-icon-pause
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                class="hidden h-3 w-3"
+                aria-hidden="true"
+              >
+                <path d="M4.5 2.75A.75.75 0 0 1 5.25 2h1.5a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1-.75-.75V2.75Zm4.75 0A.75.75 0 0 1 10 2h1.5a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75H10a.75.75 0 0 1-.75-.75V2.75Z" />
+              </svg>
+              <span data-play-label>Play</span>
+            </button>
+
+            <div class="min-w-0 leading-tight">
+              <p data-score-title class="truncate font-display text-sm font-medium text-stone-900">
+                {initialScore.title}
+              </p>
+              <p data-score-ensemble class="truncate font-mono text-[10px] text-stone-500">
+                {initialScore.ensemble}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
+            <a
+              data-score-musescore
+              href={initialScore.musescoreUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="whitespace-nowrap rounded-md border border-stone-900/15 bg-white/75 px-2 py-0.5 font-mono text-[11px] text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white hover:text-accent"
+            >
+              MuseScore ↗
+            </a>
+            <a
+              data-score-youtube
+              href={initialScore.youtubeUrl ?? "#"}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[
+                "whitespace-nowrap rounded-md border border-stone-900/15 bg-white/75 px-2 py-0.5 font-mono text-[11px] text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white hover:text-accent",
+                !initialScore.youtubeUrl && "hidden",
+              ]}
+            >
+              YouTube ↗
+            </a>
+            <span
+              data-score-status
+              class="whitespace-nowrap px-1 font-mono text-[11px] text-stone-600 tabular-nums"
+            >
+              m. 1 · 0:00 / {initialDuration}
+            </span>
+            <div class="flex items-center gap-1.5 rounded-md border border-stone-900/15 bg-white/75 px-1.5 py-0.5">
+              <button
+                type="button"
+                data-score-mute
+                aria-label="Mute audio"
+                title="Mute / Unmute"
+                class="flex h-5 w-5 items-center justify-center text-stone-700 transition-colors hover:text-stone-950"
+              >
+                <svg
+                  data-icon-vol
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  class="h-3.5 w-3.5"
+                  aria-hidden="true"
+                >
+                  <path d="M7.557 2.066A.75.75 0 0 1 8 2.75v10.5a.75.75 0 0 1-1.248.56L3.59 11H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.59l3.162-2.81a.75.75 0 0 1 .805-.124ZM11.28 4.97a.75.75 0 0 1 1.06 0 4.5 4.5 0 0 1 0 6.364.75.75 0 0 1-1.06-1.06 3 3 0 0 0 0-4.243.75.75 0 0 1 0-1.06Zm-1.414 1.414a.75.75 0 0 1 1.06 0 2.5 2.5 0 0 1 0 3.536.75.75 0 0 1-1.06-1.06 1 1 0 0 0 0-1.415.75.75 0 0 1 0-1.06Z" />
+                </svg>
+                <svg
+                  data-icon-muted
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  class="hidden h-3.5 w-3.5"
+                  aria-hidden="true"
+                >
+                  <path d="M7.557 2.066A.75.75 0 0 1 8 2.75v10.5a.75.75 0 0 1-1.248.56L3.59 11H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.59l3.162-2.81a.75.75 0 0 1 .805-.124Zm3.22 3.707a.75.75 0 0 1 1.06 0L13 6.94l1.163-1.167a.75.75 0 1 1 1.06 1.06L14.06 8l1.163 1.167a.75.75 0 1 1-1.06 1.06L13 9.06l-1.163 1.167a.75.75 0 1 1-1.06-1.06L11.94 8l-1.163-1.167a.75.75 0 0 1 0-1.06Z" />
+                </svg>
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.1"
+                data-score-volume
+                aria-label="Playback volume"
+                class="h-1 w-14 cursor-pointer accent-stone-800"
+              />
+            </div>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                data-score-prev
+                aria-label="Scroll score left"
+                class="flex h-6 w-6 items-center justify-center rounded-md border border-stone-900/15 bg-white/75 font-mono text-xs text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                data-score-next
+                aria-label="Scroll score right"
+                class="flex h-6 w-6 items-center justify-center rounded-md border border-stone-900/15 bg-white/75 font-mono text-xs text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div
+            data-score-scroller
+            tabindex="0"
+            role="region"
+            aria-label={`Horizontally scrollable sheet music preview of ${initialScore.title}. Click any measure to play from there.`}
+            style={`height: ${initialScore.viewportHeight}px;`}
+            class="score-preview-scroll cursor-grab overflow-x-auto overflow-y-hidden bg-[#f8f4e8] py-2 transition-[height] duration-300 active:cursor-grabbing"
+          >
+            <div data-score-strip class="relative flex h-full w-max select-none">
+              <div data-score-tiles class="flex h-full w-max">
+                {
+                  initialScore.tiles.map((src, idx) => (
+                    <img
+                      src={src}
+                      alt={
+                        idx === 0
+                          ? `Engraved continuous sheet music for ${initialScore.title} (${initialScore.ensemble})`
+                          : ""
+                      }
+                      width={initialScore.tileWidth}
+                      height={initialScore.tileHeight}
+                      loading={idx < 2 ? "eager" : "lazy"}
+                      decoding="async"
+                      draggable="false"
+                      class="block h-full w-auto max-w-none shrink-0"
+                    />
+                  ))
+                }
+              </div>
+              <!-- Active measure tint & synced playhead cursor -->
+              <div
+                data-score-measure-hl
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-1 left-0 bg-accent/10 opacity-0 transition-opacity duration-200"
+              ></div>
+              <div
+                data-score-playhead
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-1 left-0 w-0.5 bg-accent opacity-0 shadow-[0_0_8px_rgba(37,99,235,0.45)] transition-opacity duration-200"
+              ></div>
+            </div>
+          </div>
+
+          <div
+            data-score-fade-left
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#f8f4e8] to-transparent opacity-0 transition-opacity duration-200"
+          ></div>
+          <div
+            data-score-fade-right
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-[#f8f4e8] to-transparent transition-opacity duration-200"
+          ></div>
+        </div>
+
+        <audio data-score-audio-el preload="none" src={initialScore.audioSrc}></audio>
+        <script type="application/json" data-scores-catalog set:html={scoresJson} />
+      </div>
+    </article>
   </section>
+
+  <script>
+    type MeasureTuple = [number, number, number, number, number];
+    interface ScoreCatalogItem {
+      id: string;
+      title: string;
+      shortTitle: string;
+      sourceWork: string;
+      ensemble: string;
+      measureCount: number;
+      musescoreUrl: string;
+      youtubeUrl?: string;
+      audioSrc: string;
+      tileWidth: number;
+      tileHeight: number;
+      viewportHeight: number;
+      tiles: string[];
+      timeline: MeasureTuple[];
+    }
+
+    const activeAudios = new Set<HTMLAudioElement>();
+
+    function formatTime(sec: number): string {
+      const clamped = Math.max(0, Math.floor(sec));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function initScorePreviews() {
+      document.querySelectorAll<HTMLElement>("[data-score-preview]").forEach((root) => {
+        if (root.dataset.bound === "1") return;
+        root.dataset.bound = "1";
+
+        const scroller = root.querySelector<HTMLElement>("[data-score-scroller]");
+        const strip = root.querySelector<HTMLElement>("[data-score-strip]");
+        const tilesHost = root.querySelector<HTMLElement>("[data-score-tiles]");
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-score-tab]")];
+        const titleEl = root.querySelector<HTMLElement>("[data-score-title]");
+        const ensembleEl = root.querySelector<HTMLElement>("[data-score-ensemble]");
+        const musescoreLink = root.querySelector<HTMLAnchorElement>("[data-score-musescore]");
+        const youtubeLink = root.querySelector<HTMLAnchorElement>("[data-score-youtube]");
+        const prevBtn = root.querySelector<HTMLButtonElement>("[data-score-prev]");
+        const nextBtn = root.querySelector<HTMLButtonElement>("[data-score-next]");
+        const playBtn = root.querySelector<HTMLButtonElement>("[data-score-play]");
+        const playIcon = root.querySelector<SVGElement>("[data-icon-play]");
+        const pauseIcon = root.querySelector<SVGElement>("[data-icon-pause]");
+        const playLabel = root.querySelector<HTMLElement>("[data-play-label]");
+        const muteBtn = root.querySelector<HTMLButtonElement>("[data-score-mute]");
+        const volumeInput = root.querySelector<HTMLInputElement>("[data-score-volume]");
+        const volIcon = root.querySelector<SVGElement>("[data-icon-vol]");
+        const mutedIcon = root.querySelector<SVGElement>("[data-icon-muted]");
+        const statusEl = root.querySelector<HTMLElement>("[data-score-status]");
+        const playheadEl = root.querySelector<HTMLElement>("[data-score-playhead]");
+        const measureHlEl = root.querySelector<HTMLElement>("[data-score-measure-hl]");
+        const fadeLeft = root.querySelector<HTMLElement>("[data-score-fade-left]");
+        const fadeRight = root.querySelector<HTMLElement>("[data-score-fade-right]");
+        const audio = root.querySelector<HTMLAudioElement>("[data-score-audio-el]");
+        const catalogScript = root.querySelector<HTMLScriptElement>("[data-scores-catalog]");
+
+        if (!scroller || !strip || !tilesHost || !audio || !catalogScript) return;
+
+        let catalog: ScoreCatalogItem[] = [];
+        try {
+          catalog = JSON.parse(catalogScript.textContent || "[]");
+        } catch {
+          catalog = [];
+        }
+        if (!catalog.length) return;
+
+        let currentScore = catalog[0];
+        let timeline = currentScore.timeline;
+        let totalScoreSec = timeline.length ? timeline[timeline.length - 1][2] : 195;
+
+        activeAudios.add(audio);
+
+        let rafId: number | null = null;
+        let userManualScrollUntil = 0;
+        let hasActivated = false;
+
+        const updateControls = () => {
+          const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+          const atStart = scroller.scrollLeft <= 2;
+          const atEnd = scroller.scrollLeft >= maxScroll - 2;
+          if (prevBtn) prevBtn.disabled = atStart;
+          if (nextBtn) nextBtn.disabled = atEnd;
+          if (fadeLeft) fadeLeft.style.opacity = atStart ? "0" : "1";
+          if (fadeRight) fadeRight.style.opacity = atEnd ? "0" : "1";
+        };
+
+        const findMeasureByTime = (t: number): MeasureTuple | null => {
+          if (!timeline.length) return null;
+          let lo = 0;
+          let hi = timeline.length - 1;
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const entry = timeline[mid];
+            if (t < entry[1]) {
+              hi = mid - 1;
+            } else if (t >= entry[2]) {
+              lo = mid + 1;
+            } else {
+              return entry;
+            }
+          }
+          return t < timeline[0][1] ? timeline[0] : timeline[timeline.length - 1];
+        };
+
+        const renderPlayhead = (allowAutoScroll: boolean) => {
+          const t = audio.currentTime;
+          const m = findMeasureByTime(t);
+          if (!m) return;
+
+          const [measureNum, t0, t1, x0, x1] = m;
+          const dur = Math.max(0.01, t1 - t0);
+          const fracInMeasure = Math.min(1, Math.max(0, (t - t0) / dur));
+          const xFrac = x0 + (x1 - x0) * fracInMeasure;
+
+          const stripW = strip.scrollWidth;
+          const playheadX = xFrac * stripW;
+          const hlX = x0 * stripW;
+          const hlW = Math.max(2, (x1 - x0) * stripW);
+
+          if (playheadEl && hasActivated) {
+            playheadEl.style.opacity = "1";
+            playheadEl.style.transform = `translate3d(${playheadX.toFixed(1)}px, 0, 0)`;
+          }
+          if (measureHlEl && hasActivated) {
+            measureHlEl.style.opacity = "1";
+            measureHlEl.style.transform = `translate3d(${hlX.toFixed(1)}px, 0, 0)`;
+            measureHlEl.style.width = `${hlW.toFixed(1)}px`;
+          }
+
+          if (statusEl) {
+            const total =
+              Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : totalScoreSec;
+            statusEl.textContent = `m. ${measureNum} · ${formatTime(t)} / ${formatTime(total)}`;
+          }
+
+          if (allowAutoScroll && Date.now() > userManualScrollUntil) {
+            const viewW = scroller.clientWidth;
+            const targetScroll = Math.max(0, playheadX - viewW * 0.32);
+            const diff = targetScroll - scroller.scrollLeft;
+            if (Math.abs(diff) > 1.5) {
+              scroller.scrollLeft += diff * 0.14;
+            }
+          }
+        };
+
+        const syncPlayButton = () => {
+          const playing = !audio.paused && !audio.ended;
+          if (playIcon) playIcon.classList.toggle("hidden", playing);
+          if (pauseIcon) pauseIcon.classList.toggle("hidden", !playing);
+          if (playLabel) playLabel.textContent = playing ? "Pause" : "Play";
+          if (playBtn) {
+            playBtn.setAttribute(
+              "aria-label",
+              playing ? `Pause ${currentScore.title}` : `Play ${currentScore.title}`,
+            );
+          }
+        };
+
+        const startLoop = () => {
+          if (rafId !== null) return;
+          const tick = () => {
+            renderPlayhead(!audio.paused);
+            if (!audio.paused && !audio.ended) {
+              rafId = requestAnimationFrame(tick);
+            } else {
+              rafId = null;
+            }
+          };
+          rafId = requestAnimationFrame(tick);
+        };
+
+        const stopLoop = () => {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        };
+
+        const selectScore = (scoreId: string) => {
+          const next = catalog.find((s) => s.id === scoreId);
+          if (!next || next.id === currentScore.id) return;
+
+          audio.pause();
+          stopLoop();
+          hasActivated = false;
+          userManualScrollUntil = 0;
+
+          currentScore = next;
+          timeline = next.timeline;
+          totalScoreSec = timeline.length ? timeline[timeline.length - 1][2] : 0;
+
+          // Update tab pill active state
+          tabs.forEach((tab) => {
+            const active = tab.dataset.scoreTab === next.id;
+            tab.setAttribute("aria-selected", active ? "true" : "false");
+            tab.classList.toggle("border-stone-900", active);
+            tab.classList.toggle("bg-stone-900", active);
+            tab.classList.toggle("text-[#f8f4e8]", active);
+            tab.classList.toggle("border-stone-900/15", !active);
+            tab.classList.toggle("bg-white/70", !active);
+            tab.classList.toggle("text-stone-700", !active);
+            const sub = tab.querySelector<HTMLElement>("[data-tab-sub]");
+            if (sub) {
+              sub.classList.toggle("text-stone-300", active);
+              sub.classList.toggle("text-stone-500", !active);
+            }
+          });
+
+          // Update metadata & links
+          if (titleEl) titleEl.textContent = next.title;
+          if (ensembleEl) ensembleEl.textContent = next.ensemble;
+          if (musescoreLink) musescoreLink.href = next.musescoreUrl;
+          if (youtubeLink) {
+            if (next.youtubeUrl) {
+              youtubeLink.href = next.youtubeUrl;
+              youtubeLink.classList.remove("hidden");
+            } else {
+              youtubeLink.classList.add("hidden");
+            }
+          }
+          if (statusEl) {
+            statusEl.textContent = `m. 1 · 0:00 / ${formatTime(totalScoreSec)}`;
+          }
+
+          // Hide playhead until user plays or clicks a measure
+          if (playheadEl) playheadEl.style.opacity = "0";
+          if (measureHlEl) measureHlEl.style.opacity = "0";
+
+          // Swap SVG tiles cleanly & adjust viewport height to fit stave count
+          scroller.style.height = `${next.viewportHeight}px`;
+          scroller.setAttribute(
+            "aria-label",
+            `Horizontally scrollable sheet music preview of ${next.title}. Click any measure to play from there.`,
+          );
+
+          const frag = document.createDocumentFragment();
+          next.tiles.forEach((src, idx) => {
+            const img = document.createElement("img");
+            img.src = src;
+            img.alt =
+              idx === 0
+                ? `Engraved continuous sheet music for ${next.title} (${next.ensemble})`
+                : "";
+            img.width = next.tileWidth;
+            img.height = next.tileHeight;
+            img.loading = idx < 2 ? "eager" : "lazy";
+            img.decoding = "async";
+            img.draggable = false;
+            img.className = "block h-full w-auto max-w-none shrink-0";
+            frag.appendChild(img);
+          });
+          tilesHost.replaceChildren(frag);
+
+          // Swap audio source (lazy-loads on play)
+          audio.src = next.audioSrc;
+          audio.currentTime = 0;
+          scroller.scrollLeft = 0;
+          syncPlayButton();
+          requestAnimationFrame(updateControls);
+        };
+
+        tabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const id = tab.dataset.scoreTab;
+            if (id) selectScore(id);
+          });
+        });
+
+        const togglePlayback = () => {
+          hasActivated = true;
+          if (audio.paused || audio.ended) {
+            if (audio.ended) audio.currentTime = 0;
+            userManualScrollUntil = 0;
+            audio.play().catch(() => {});
+          } else {
+            audio.pause();
+          }
+        };
+
+        playBtn?.addEventListener("click", togglePlayback);
+
+        let lastVolume = volumeInput ? Number(volumeInput.value) || 0.1 : 0.1;
+        audio.volume = lastVolume;
+
+        const syncVolumeUi = () => {
+          const effectivelyMuted = audio.muted || audio.volume === 0;
+          if (volIcon) volIcon.classList.toggle("hidden", effectivelyMuted);
+          if (mutedIcon) mutedIcon.classList.toggle("hidden", !effectivelyMuted);
+          if (volumeInput) {
+            volumeInput.value = effectivelyMuted ? "0" : String(audio.volume);
+          }
+          if (muteBtn) {
+            muteBtn.setAttribute("aria-label", effectivelyMuted ? "Unmute audio" : "Mute audio");
+          }
+        };
+
+        muteBtn?.addEventListener("click", () => {
+          if (audio.muted || audio.volume === 0) {
+            audio.muted = false;
+            audio.volume = lastVolume > 0 ? lastVolume : 0.1;
+          } else {
+            lastVolume = audio.volume;
+            audio.muted = true;
+          }
+          syncVolumeUi();
+        });
+
+        volumeInput?.addEventListener("input", () => {
+          const val = Math.min(1, Math.max(0, Number(volumeInput.value)));
+          audio.volume = val;
+          audio.muted = val === 0;
+          if (val > 0) lastVolume = val;
+          syncVolumeUi();
+        });
+
+        audio.addEventListener("play", () => {
+          hasActivated = true;
+          syncPlayButton();
+          startLoop();
+        });
+        audio.addEventListener("pause", () => {
+          syncPlayButton();
+          stopLoop();
+          renderPlayhead(false);
+        });
+        audio.addEventListener("ended", () => {
+          syncPlayButton();
+          stopLoop();
+          renderPlayhead(false);
+        });
+        audio.addEventListener("loadedmetadata", () => renderPlayhead(false));
+
+        scroller.addEventListener("scroll", updateControls, { passive: true });
+        window.addEventListener("resize", updateControls);
+        requestAnimationFrame(updateControls);
+
+        prevBtn?.addEventListener("click", () => {
+          userManualScrollUntil = Date.now() + 2600;
+          scroller.scrollBy({ left: -Math.round(scroller.clientWidth * 0.72), behavior: "smooth" });
+        });
+        nextBtn?.addEventListener("click", () => {
+          userManualScrollUntil = Date.now() + 2600;
+          scroller.scrollBy({ left: Math.round(scroller.clientWidth * 0.72), behavior: "smooth" });
+        });
+
+        scroller.addEventListener(
+          "wheel",
+          (e) => {
+            if (e.ctrlKey) return;
+            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) {
+              userManualScrollUntil = Date.now() + 2400;
+              return;
+            }
+
+            const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+            const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+            const canScrollRight = delta > 0 && scroller.scrollLeft < maxScroll - 1;
+            const canScrollLeft = delta < 0 && scroller.scrollLeft > 1;
+
+            if (canScrollRight || canScrollLeft) {
+              e.preventDefault();
+              userManualScrollUntil = Date.now() + 2400;
+              scroller.scrollLeft += delta;
+            }
+          },
+          { passive: false },
+        );
+
+        scroller.addEventListener("keydown", (e) => {
+          if (e.code === "Space") {
+            e.preventDefault();
+            togglePlayback();
+          }
+        });
+
+        // Click-and-drag panning + click-to-seek on any measure
+        let dragging = false;
+        let movedPx = 0;
+        let startX = 0;
+        let startScroll = 0;
+
+        scroller.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          dragging = true;
+          movedPx = 0;
+          startX = e.clientX;
+          startScroll = scroller.scrollLeft;
+          scroller.setPointerCapture(e.pointerId);
+        });
+
+        scroller.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          movedPx = Math.max(movedPx, Math.abs(dx));
+          if (movedPx > 4) {
+            userManualScrollUntil = Date.now() + 2600;
+            scroller.scrollLeft = startScroll - dx;
+          }
+        });
+
+        const stopDrag = (e: PointerEvent) => {
+          if (!dragging) return;
+          dragging = false;
+          if (scroller.hasPointerCapture(e.pointerId)) {
+            scroller.releasePointerCapture(e.pointerId);
+          }
+
+          // Treat clean tap/click (< 5px movement) as click-to-seek on that measure
+          if (movedPx < 5 && timeline.length > 0) {
+            const rect = strip.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const xFrac = Math.min(1, Math.max(0, clickX / Math.max(1, strip.scrollWidth)));
+
+            let target = timeline[0];
+            for (const entry of timeline) {
+              if (xFrac >= entry[3] && xFrac <= entry[4]) {
+                target = entry;
+                break;
+              }
+              if (xFrac > entry[4]) target = entry;
+            }
+
+            const frac = Math.min(
+              1,
+              Math.max(0, (xFrac - target[3]) / Math.max(0.0001, target[4] - target[3])),
+            );
+            const targetSec = target[1] + (target[2] - target[1]) * frac;
+
+            hasActivated = true;
+            userManualScrollUntil = 0;
+            audio.currentTime = targetSec;
+            renderPlayhead(false);
+            audio.play().catch(() => {});
+          }
+        };
+
+        scroller.addEventListener("pointerup", stopDrag);
+        scroller.addEventListener("pointercancel", stopDrag);
+      });
+    }
+
+    initScorePreviews();
+    document.addEventListener("astro:page-load", initScorePreviews);
+    document.addEventListener("astro:before-swap", () => {
+      activeAudios.forEach((a) => a.pause());
+      activeAudios.clear();
+    });
+  </script>
 </BaseLayout>
