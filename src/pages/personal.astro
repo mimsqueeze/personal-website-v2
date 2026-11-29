@@ -258,25 +258,30 @@ const initialDuration = formatSec(
           <div class="flex shrink-0 flex-wrap items-center gap-1.5 sm:flex-nowrap">
             <a
               data-score-musescore
-              href={initialScore.musescoreUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="whitespace-nowrap rounded-md border border-stone-900/15 bg-white/75 px-2 py-0.5 font-mono text-[11px] text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white hover:text-accent"
-            >
-              MuseScore ↗
-            </a>
-            <a
-              data-score-youtube
-              href={initialScore.youtubeUrl ?? "#"}
+              href={initialScore.musescoreUrl ?? "#"}
               target="_blank"
               rel="noopener noreferrer"
               class:list={[
                 "whitespace-nowrap rounded-md border border-stone-900/15 bg-white/75 px-2 py-0.5 font-mono text-[11px] text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white hover:text-accent",
-                !initialScore.youtubeUrl && "hidden",
+                !initialScore.musescoreUrl && "hidden",
               ]}
             >
-              YouTube ↗
+              MuseScore ↗
             </a>
+            <div data-score-yt-links class="flex items-center gap-1.5">
+              {
+                initialScore.youtubeLinks.map((yt) => (
+                  <a
+                    href={yt.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="whitespace-nowrap rounded-md border border-stone-900/15 bg-white/75 px-2 py-0.5 font-mono text-[11px] text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white hover:text-accent"
+                  >
+                    {yt.label} ↗
+                  </a>
+                ))
+              }
+            </div>
             <span
               data-score-status
               class="whitespace-nowrap px-1 font-mono text-[11px] text-stone-600 tabular-nums"
@@ -408,6 +413,10 @@ const initialDuration = formatSec(
 
   <script>
     type MeasureTuple = [number, number, number, number, number];
+    interface ScoreRefLink {
+      label: string;
+      url: string;
+    }
     interface ScoreCatalogItem {
       id: string;
       title: string;
@@ -415,8 +424,8 @@ const initialDuration = formatSec(
       sourceWork: string;
       ensemble: string;
       measureCount: number;
-      musescoreUrl: string;
-      youtubeUrl?: string;
+      musescoreUrl?: string;
+      youtubeLinks: ScoreRefLink[];
       audioSrc: string;
       tileWidth: number;
       tileHeight: number;
@@ -446,7 +455,7 @@ const initialDuration = formatSec(
         const titleEl = root.querySelector<HTMLElement>("[data-score-title]");
         const ensembleEl = root.querySelector<HTMLElement>("[data-score-ensemble]");
         const musescoreLink = root.querySelector<HTMLAnchorElement>("[data-score-musescore]");
-        const youtubeLink = root.querySelector<HTMLAnchorElement>("[data-score-youtube]");
+        const ytLinksHost = root.querySelector<HTMLElement>("[data-score-yt-links]");
         const prevBtn = root.querySelector<HTMLButtonElement>("[data-score-prev]");
         const nextBtn = root.querySelector<HTMLButtonElement>("[data-score-next]");
         const playBtn = root.querySelector<HTMLButtonElement>("[data-score-play]");
@@ -620,14 +629,27 @@ const initialDuration = formatSec(
           // Update metadata & links
           if (titleEl) titleEl.textContent = next.title;
           if (ensembleEl) ensembleEl.textContent = next.ensemble;
-          if (musescoreLink) musescoreLink.href = next.musescoreUrl;
-          if (youtubeLink) {
-            if (next.youtubeUrl) {
-              youtubeLink.href = next.youtubeUrl;
-              youtubeLink.classList.remove("hidden");
+          if (musescoreLink) {
+            if (next.musescoreUrl) {
+              musescoreLink.href = next.musescoreUrl;
+              musescoreLink.classList.remove("hidden");
             } else {
-              youtubeLink.classList.add("hidden");
+              musescoreLink.classList.add("hidden");
             }
+          }
+          if (ytLinksHost) {
+            const ytFrag = document.createDocumentFragment();
+            (next.youtubeLinks || []).forEach((yt) => {
+              const a = document.createElement("a");
+              a.href = yt.url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = `${yt.label} ↗`;
+              a.className =
+                "whitespace-nowrap rounded-md border border-stone-900/15 bg-white/75 px-2 py-0.5 font-mono text-[11px] text-stone-700 transition-colors hover:border-stone-900/30 hover:bg-white hover:text-accent";
+              ytFrag.appendChild(a);
+            });
+            ytLinksHost.replaceChildren(ytFrag);
           }
           if (statusEl) {
             statusEl.textContent = `m. 1 · 0:00 / ${formatTime(totalScoreSec)}`;
