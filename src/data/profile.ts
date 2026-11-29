@@ -2,7 +2,7 @@ export interface SocialLink {
   label: string;
   handle: string;
   href: string;
-  platform: "github" | "linkedin" | "discord" | "email";
+  platform: "github" | "linkedin" | "scholar" | "discord" | "email";
 }
 
 export const profile = {
@@ -41,6 +41,12 @@ export const profile = {
       handle: "minsi-hu",
       href: "https://www.linkedin.com/in/minsi-hu/",
       platform: "linkedin",
+    },
+    {
+      label: "Google Scholar",
+      handle: "Minsi Hu",
+      href: "https://scholar.google.com/citations?user=oTD6NQcAAAAJ&hl=en",
+      platform: "scholar",
     },
     {
       label: "Discord",

@@ -15,6 +15,7 @@ const {
   date,
   stack,
   repoUrl,
+  paperUrl,
   coverImage,
   coverGif,
   coverFit,
@@ -125,7 +126,7 @@ const staticImgClass = `h-full w-full ${fitClass}`;
       }
     </div>
 
-    <div class="mt-5 flex items-center justify-between border-t border-hairline pt-4 text-xs font-medium">
+    <div class="mt-5 flex items-center justify-between gap-3 border-t border-hairline pt-4 text-xs font-medium">
       {
         repoUrl ? (
           <a
@@ -138,6 +139,18 @@ const staticImgClass = `h-full w-full ${fitClass}`;
           </a>
         ) : (
           <span class="font-mono text-ink-muted">In progress · Private repo</span>
+        )
+      }
+      {
+        paperUrl && (
+          <a
+            href={paperUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono text-accent transition-colors hover:text-accent-hover"
+          >
+            Read Paper ↗
+          </a>
         )
       }
     </div>

@@ -1,3 +1,8 @@
+export interface EntryLink {
+  label: string;
+  url: string;
+}
+
 export interface CareerEntry {
   role: string;
   organization: string;
@@ -6,11 +11,12 @@ export interface CareerEntry {
   period: string;
   summary: string;
   highlights: string[];
+  links?: EntryLink[];
   tags: string[];
 }
 
 export interface ResearchPaper {
-  venue: string;
+  venue?: string;
   label: string;
   url: string;
 }
@@ -30,6 +36,13 @@ export interface ResearchEntry {
 export interface CourseItem {
   name: string;
   level: "MS" | "BS";
+}
+
+export interface AwardItem {
+  title: string;
+  date: string;
+  note?: string;
+  url?: string;
 }
 
 export interface EducationEntry {
@@ -69,7 +82,11 @@ export const researchEntries: ResearchEntry[] = [
     papers: [
       {
         venue: "CVPR 2026",
-        label: "Read Paper (arXiv)",
+        label: "Read Paper (CVF)",
+        url: "https://openaccess.thecvf.com/content/CVPR2026/papers/Phung_UniVerse_A_Unified_Modulation_Framework_for_Segmentation-Free_Disentangled_Multi-Concept_Personalization_CVPR_2026_paper.pdf",
+      },
+      {
+        label: "arXiv",
         url: "https://arxiv.org/pdf/2606.00351",
       },
     ],
@@ -104,11 +121,17 @@ export const teachingEntry: CareerEntry = {
   location: "College Park, MD",
   period: "August 2023 – May 2026",
   summary:
-    "Led an original student-taught computer architecture course and supported core CS & probability sequences for over 3,600 students.",
+    "Led an original student-taught computer architecture course for 150+ students and supported core CS & probability sequences for over 4,000 students.",
   highlights: [
     "Instructor and facilitator for CMSC389E: Digital Logic Design Through Minecraft (designing digital circuits and CPU architecture in redstone).",
     "Teaching Assistant for CMSC132 (Object-Oriented Programming), CMSC216 (Computer Systems), CMSC330 (Programming Languages), and STAT410 (Probability Theory).",
     "Taught weekly discussion sections, held office hours, and designed exams and programming coursework.",
+  ],
+  links: [
+    {
+      label: "CMSC389E Course Website",
+      url: "https://cmsc-389e.github.io/index.html",
+    },
   ],
   tags: ["Teaching", "Computer Systems", "Digital Logic", "C", "Java", "OCaml", "Rust"],
 };
@@ -152,10 +175,12 @@ export const education = {
     {
       title: "Grant Family Outstanding Achievement Award in Computer Science and Mathematics",
       date: "May 2025",
+      note: "1 of 4 inaugural recipients",
+      url: "https://www.cs.umd.edu/article/2025/06/four-cs-and-math-double-majors-honored-inaugural-grant-family-award",
     },
     {
       title: "Capital One Bank Dean's Scholarship in Computer Science",
       date: "January 2024 & January 2025",
     },
-  ],
+  ] satisfies AwardItem[],
 };
