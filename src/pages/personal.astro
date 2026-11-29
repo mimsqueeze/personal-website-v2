@@ -2,11 +2,12 @@
 import { Image } from "astro:assets";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import gsoCover from "@/assets/images/gamer-symphony-orchestra-cover.jpg";
+import cmsc389eClassPhoto from "@/assets/images/cmsc389e-class-photo.jpg";
 ---
 
 <BaseLayout
   title="Personal"
-  description="Life outside of work — music, violin with the Gamer Symphony Orchestra at UMD, and personal interests."
+  description="Life outside of work — violin with the Gamer Symphony Orchestra at UMD, teaching computer architecture in Minecraft, and personal interests."
 >
   <section class="mx-auto max-w-5xl px-6 pb-8 pt-14">
     <h1 class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
@@ -14,7 +15,7 @@ import gsoCover from "@/assets/images/gamer-symphony-orchestra-cover.jpg";
     </h1>
   </section>
 
-  <section class="mx-auto max-w-5xl px-6 pb-16 pt-2">
+  <section class="mx-auto max-w-5xl space-y-6 px-6 pb-16 pt-2">
     <article class="editorial-card overflow-hidden">
       <div class="grid items-center md:grid-cols-12">
         <div class="p-6 sm:p-7 md:col-span-7">
@@ -59,6 +60,70 @@ import gsoCover from "@/assets/images/gamer-symphony-orchestra-cover.jpg";
             widths={[480, 760]}
             sizes="(max-width: 768px) 100vw, 420px"
             class="h-full w-full object-cover"
+          />
+        </div>
+      </div>
+    </article>
+
+    <article class="editorial-card overflow-hidden">
+      <div class="grid items-center md:grid-cols-12">
+        <div class="p-6 sm:p-7 md:col-span-7">
+          <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+            <h2 class="font-display text-2xl font-medium text-ink">
+              Digital Logic Design Through Minecraft
+            </h2>
+            <span class="shrink-0 font-mono text-xs text-ink-muted">2025 – 2026</span>
+          </div>
+          <p class="mt-0.5 text-sm font-medium text-accent">
+            <a
+              href="https://cmsc-389e.github.io/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+            >
+              CMSC389E · University of Maryland ↗
+            </a>
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
+            Built and taught a student-initiated computer architecture course introducing 150+
+            students to Boolean algebra, combinational and sequential circuits, memory, and full
+            CPU architecture by building working hardware out of Minecraft redstone.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a
+              href="https://cmsc-389e.github.io/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+            >
+              <span>Course Website ↗</span>
+            </a>
+            <a
+              href="https://www.overleaf.com/read/vrmnmgpwcczv#361e64"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+            >
+              <span>Syllabus ↗</span>
+            </a>
+            <a
+              href="https://cmns.umd.edu/news-events/news/minecraft-umd-computer-science-stic"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+            >
+              <span>UMD CMNS News Feature ↗</span>
+            </a>
+          </div>
+        </div>
+        <div class="h-full border-t border-hairline bg-subtle md:col-span-5 md:border-l md:border-t-0">
+          <Image
+            src={cmsc389eClassPhoto}
+            alt="CMSC389E Digital Logic Design Through Minecraft students celebrating the end of the Spring 2026 semester"
+            width={760}
+            widths={[480, 760]}
+            sizes="(max-width: 768px) 100vw, 420px"
+            class="h-full w-full object-cover object-center"
           />
         </div>
       </div>

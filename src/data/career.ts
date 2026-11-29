@@ -121,9 +121,9 @@ export const teachingEntry: CareerEntry = {
   location: "College Park, MD",
   period: "August 2023 – May 2026",
   summary:
-    "Led an original student-taught computer architecture course for 150+ students and supported core CS & probability sequences for over 4,000 students.",
+    "Taught a computer architecture course for 150+ students and supported core CS and probability courses for over 4,000 students.",
   highlights: [
-    "Instructor and facilitator for CMSC389E: Digital Logic Design Through Minecraft (designing digital circuits and CPU architecture in redstone).",
+    "Instructor for CMSC389E (Digital Logic Design Through Minecraft), teaching students digital logic design and CPU architecture by leveraging Minecraft's redstone.",
     "Teaching Assistant for CMSC132 (Object-Oriented Programming), CMSC216 (Computer Systems), CMSC330 (Programming Languages), and STAT410 (Probability Theory).",
     "Taught weekly discussion sections, held office hours, and designed exams and programming coursework.",
   ],
@@ -131,6 +131,14 @@ export const teachingEntry: CareerEntry = {
     {
       label: "CMSC389E Course Website",
       url: "https://cmsc-389e.github.io/index.html",
+    },
+    {
+      label: "CMSC389E Syllabus",
+      url: "https://www.overleaf.com/read/vrmnmgpwcczv#361e64",
+    },
+    {
+      label: "UMD CMNS News Feature",
+      url: "https://cmns.umd.edu/news-events/news/minecraft-umd-computer-science-stic",
     },
   ],
   tags: ["Teaching", "Computer Systems", "Digital Logic", "C", "Java", "OCaml", "Rust"],

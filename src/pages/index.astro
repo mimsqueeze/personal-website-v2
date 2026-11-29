@@ -53,12 +53,12 @@ const currentRole = experienceEntries[0];
           </a>
         </div>
 
-        <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-5 text-xs text-ink-muted">
+        <div class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-5 text-xs text-ink-muted">
           <a
             href="https://github.com/Mimsqueeze"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-mono transition-colors hover:text-ink"
+            class="whitespace-nowrap font-mono transition-colors hover:text-ink"
           >
             GitHub
           </a>
@@ -66,7 +66,7 @@ const currentRole = experienceEntries[0];
             href="https://www.linkedin.com/in/minsi-hu/"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-mono transition-colors hover:text-ink"
+            class="whitespace-nowrap font-mono transition-colors hover:text-ink"
           >
             LinkedIn
           </a>
@@ -74,7 +74,7 @@ const currentRole = experienceEntries[0];
             href="https://scholar.google.com/citations?user=oTD6NQcAAAAJ&hl=en"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-mono transition-colors hover:text-ink"
+            class="whitespace-nowrap font-mono transition-colors hover:text-ink"
           >
             Google Scholar
           </a>
@@ -82,13 +82,14 @@ const currentRole = experienceEntries[0];
             href={profile.discord.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="font-mono transition-colors hover:text-ink"
+            title={`Discord (${profile.discord.handle})`}
+            class="whitespace-nowrap font-mono transition-colors hover:text-ink"
           >
-            Discord ({profile.discord.handle})
+            Discord
           </a>
           <a
             href={`mailto:${profile.email}`}
-            class="font-mono transition-colors hover:text-ink"
+            class="whitespace-nowrap font-mono transition-colors hover:text-ink"
           >
             {profile.email}
           </a>
