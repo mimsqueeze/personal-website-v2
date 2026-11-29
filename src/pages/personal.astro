@@ -322,7 +322,7 @@ const initialDuration = formatSec(
                 min="0"
                 max="1"
                 step="0.01"
-                value="0.1"
+                value="0.5"
                 data-score-volume
                 aria-label="Playback volume"
                 class="h-1 w-14 cursor-pointer accent-stone-800"
@@ -405,7 +405,7 @@ const initialDuration = formatSec(
           ></div>
         </div>
 
-        <audio data-score-audio-el preload="none" src={initialScore.audioSrc}></audio>
+        <audio data-score-audio-el preload="metadata" src={initialScore.audioSrc}></audio>
         <script type="application/json" data-scores-catalog set:html={scoresJson} />
       </div>
     </article>
@@ -493,6 +493,22 @@ const initialDuration = formatSec(
         let rafId: number | null = null;
         let userManualScrollUntil = 0;
         let hasActivated = false;
+        let pendingSeekSec: number | null = null;
+
+        const seekAndPlay = (targetSec: number) => {
+          hasActivated = true;
+          userManualScrollUntil = 0;
+          if (audio.readyState >= 1) {
+            pendingSeekSec = null;
+            audio.currentTime = targetSec;
+            renderPlayhead(false);
+            audio.play().catch(() => {});
+          } else {
+            pendingSeekSec = targetSec;
+            renderPlayhead(false, targetSec);
+            audio.play().catch(() => {});
+          }
+        };
 
         const updateControls = () => {
           const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
@@ -522,8 +538,8 @@ const initialDuration = formatSec(
           return t < timeline[0][1] ? timeline[0] : timeline[timeline.length - 1];
         };
 
-        const renderPlayhead = (allowAutoScroll: boolean) => {
-          const t = audio.currentTime;
+        const renderPlayhead = (allowAutoScroll: boolean, overrideTimeSec?: number) => {
+          const t = overrideTimeSec ?? pendingSeekSec ?? audio.currentTime;
           const m = findMeasureByTime(t);
           if (!m) return;
 
@@ -603,6 +619,7 @@ const initialDuration = formatSec(
           audio.pause();
           stopLoop();
           hasActivated = false;
+          pendingSeekSec = null;
           userManualScrollUntil = 0;
 
           currentScore = next;
@@ -712,7 +729,7 @@ const initialDuration = formatSec(
 
         playBtn?.addEventListener("click", togglePlayback);
 
-        let lastVolume = volumeInput ? Number(volumeInput.value) || 0.1 : 0.1;
+        let lastVolume = volumeInput ? Number(volumeInput.value) || 0.5 : 0.5;
         audio.volume = lastVolume;
 
         const syncVolumeUi = () => {
@@ -730,7 +747,7 @@ const initialDuration = formatSec(
         muteBtn?.addEventListener("click", () => {
           if (audio.muted || audio.volume === 0) {
             audio.muted = false;
-            audio.volume = lastVolume > 0 ? lastVolume : 0.1;
+            audio.volume = lastVolume > 0 ? lastVolume : 0.5;
           } else {
             lastVolume = audio.volume;
             audio.muted = true;
@@ -761,7 +778,16 @@ const initialDuration = formatSec(
           stopLoop();
           renderPlayhead(false);
         });
-        audio.addEventListener("loadedmetadata", () => renderPlayhead(false));
+        const applyPendingSeek = () => {
+          if (pendingSeekSec !== null && audio.readyState >= 1) {
+            const target = pendingSeekSec;
+            pendingSeekSec = null;
+            audio.currentTime = target;
+          }
+          renderPlayhead(false);
+        };
+        audio.addEventListener("loadedmetadata", applyPendingSeek);
+        audio.addEventListener("canplay", applyPendingSeek);
 
         scroller.addEventListener("scroll", updateControls, { passive: true });
         window.addEventListener("resize", updateControls);
@@ -858,12 +884,7 @@ const initialDuration = formatSec(
               Math.max(0, (xFrac - target[3]) / Math.max(0.0001, target[4] - target[3])),
             );
             const targetSec = target[1] + (target[2] - target[1]) * frac;
-
-            hasActivated = true;
-            userManualScrollUntil = 0;
-            audio.currentTime = targetSec;
-            renderPlayhead(false);
-            audio.play().catch(() => {});
+            seekAndPlay(targetSec);
           }
         };
 
