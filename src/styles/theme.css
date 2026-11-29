@@ -1,0 +1,455 @@
+@import "tailwindcss";
+
+:root {
+  /* =========================================================================
+     Warm Editorial ("Paper & Ink") Theme Tokens
+     Swap these custom properties to test other light/dark themes globally.
+     ========================================================================= */
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3efe8;
+  --bg-elevated: #fdfcf9;
+
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+
+  --border-hairline: #e7e2d9;
+  --border-strong: #d6cfc2;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+
+  /* Muted Hobby Category Tints */
+  --tint-music: #fdf2f2;
+  --tint-music-border: #f3d6d6;
+  --tint-music-text: #9f2d2d;
+
+  --tint-fitness: #effaf3;
+  --tint-fitness-border: #ccebd7;
+  --tint-fitness-text: #1f6b43;
+
+  --tint-technology: #eff6ff;
+  --tint-technology-border: #cfe0fb;
+  --tint-technology-text: #1d4ed8;
+
+  --tint-gaming: #f5f3ff;
+  --tint-gaming-border: #ddd6fe;
+  --tint-gaming-text: #5b21b6;
+
+  --tint-anime: #fff7ed;
+  --tint-anime-border: #fed7aa;
+  --tint-anime-text: #9a3412;
+
+  --tint-content: #fdf2f8;
+  --tint-content-border: #f5cfe3;
+  --tint-content-text: #9d174d;
+
+  /* Typography (Default: Quiet Sans — Outfit + Inter + JetBrains Mono) */
+  --font-display: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Shadows */
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 16px rgba(28, 25, 23, 0.03);
+  --shadow-card-hover: 0 2px 6px rgba(28, 25, 23, 0.06), 0 12px 28px rgba(28, 25, 23, 0.06);
+}
+
+/* =========================================================================
+   Minimalist Style Presets (selectable live in Dev Style Lab)
+   ========================================================================= */
+
+/* 2. Warm Monochrome (Ink & Paper — zero-color editorial minimalism) */
+:root[data-theme="monochrome"] {
+  --bg-canvas: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2efe9;
+  --bg-elevated: #fdfcf9;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --border-hairline: #e7e2d9;
+  --border-strong: #cfc7ba;
+  --accent: #292524;
+  --accent-hover: #0c0a09;
+  --accent-soft: #f0ede7;
+  --accent-border: #d6cfc2;
+  --radius-card: 0.875rem;
+}
+
+/* 3. Soft Stone (Muted Slate) */
+:root[data-theme="stone"] {
+  --bg-canvas: #f7f7f5;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efefec;
+  --bg-elevated: #fbfbfa;
+  --text-primary: #1f2328;
+  --text-secondary: #535961;
+  --text-muted: #767d87;
+  --border-hairline: #e4e4e0;
+  --border-strong: #cfcfc9;
+  --accent: #3b5b7e;
+  --accent-hover: #2c4663;
+  --accent-soft: #eef3f8;
+  --accent-border: #c5d6e8;
+  --radius-card: 0.875rem;
+}
+
+/* 4. Nordic Paper (Pure White & Graphite) */
+:root[data-theme="nordic"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-subtle: #f4f4f5;
+  --bg-elevated: #ffffff;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --border-hairline: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #18181b;
+  --accent-hover: #3f3f46;
+  --accent-soft: #f4f4f5;
+  --accent-border: #d4d4d8;
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+/* 5. Crisp Daylight (Cool White + Royal Blue) */
+:root[data-theme="daylight"] {
+  --bg-canvas: #fafafb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f3f6;
+  --bg-elevated: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --border-hairline: #e5e7eb;
+  --border-strong: #d1d5db;
+  --accent: #1469fc;
+  --accent-hover: #0e54cf;
+  --accent-soft: #eef4ff;
+  --accent-border: #bfd6ff;
+  --radius-card: 0.75rem;
+}
+
+/* 6. Misty Linen (Soft Cool Paper + Steel Blue) */
+:root[data-theme="linen"] {
+  --bg-canvas: #f6f8fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ecf0f6;
+  --bg-elevated: #fbfcfe;
+  --text-primary: #172030;
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+  --border-hairline: #dfe5ef;
+  --border-strong: #c8d3e3;
+  --accent: #2b5ea7;
+  --accent-hover: #1f4884;
+  --accent-soft: #edf3fc;
+  --accent-border: #bfd3f2;
+  --radius-card: 1rem;
+}
+
+/* 7. Matcha Paper (Warm Alabaster + Muted Sage) */
+:root[data-theme="botanical"] {
+  --bg-canvas: #f5f6f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ebeee4;
+  --bg-elevated: #fafbf7;
+  --text-primary: #1a211c;
+  --text-secondary: #48544b;
+  --text-muted: #6c7a70;
+  --border-hairline: #dce2d5;
+  --border-strong: #c4ceba;
+  --accent: #2c6e49;
+  --accent-hover: #215437;
+  --accent-soft: #eaf5ee;
+  --accent-border: #b8dfc6;
+  --radius-card: 1rem;
+}
+
+/* 8. Terracotta Sand (Warm Sand + Muted Clay) */
+:root[data-theme="terracotta"] {
+  --bg-canvas: #fbf6f0;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #f3e9dd;
+  --bg-elevated: #fffaf3;
+  --text-primary: #231915;
+  --text-secondary: #5c4b43;
+  --text-muted: #826d63;
+  --border-hairline: #e8dacb;
+  --border-strong: #d7c3ae;
+  --accent: #b84a32;
+  --accent-hover: #963924;
+  --accent-soft: #fdf0ec;
+  --accent-border: #f0c2b5;
+  --radius-card: 1rem;
+}
+
+/* 9. Warm Charcoal (Minimal Dark — for comparison) */
+:root[data-theme="charcoal"] {
+  --bg-canvas: #161513;
+  --bg-surface: #1f1d1a;
+  --bg-subtle: #282521;
+  --bg-elevated: #24221e;
+  --text-primary: #f5f2ec;
+  --text-secondary: #b8b2a6;
+  --text-muted: #8a8377;
+  --border-hairline: #2f2b26;
+  --border-strong: #443f38;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: #1e293b;
+  --accent-border: #334155;
+  --tint-music: #2b1d1e;
+  --tint-music-border: #4a2a2d;
+  --tint-music-text: #f5a6a6;
+  --tint-fitness: #1a2921;
+  --tint-fitness-border: #284736;
+  --tint-fitness-text: #86efac;
+  --tint-technology: #1a2433;
+  --tint-technology-border: #2a3f5f;
+  --tint-technology-text: #93c5fd;
+  --tint-gaming: #241f33;
+  --tint-gaming-border: #3b3159;
+  --tint-gaming-text: #c4b5fd;
+  --tint-anime: #2e2218;
+  --tint-anime-border: #4d3623;
+  --tint-anime-text: #fdba74;
+  --tint-content: #2e1d27;
+  --tint-content-border: #4f2c40;
+  --tint-content-text: #f9a8d4;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================================
+   Font Pairings (mix-and-match independently from colors)
+   ========================================================================= */
+
+:root[data-font="literary"] {
+  --font-display: "Lora", Georgia, serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-font="editorial"] {
+  --font-display: "Newsreader", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-font="classic"] {
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-font="magazine"] {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-font="quiet"] {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root[data-font="swiss"] {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root[data-font="geometric"] {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-hairline: var(--border-hairline);
+  --color-hairline-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Slim floating-pill scrollbar (Chrome, Edge, Safari) */
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 9999px;
+    border: 3px solid var(--bg-canvas);
+    transition: background-color 150ms ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--bg-canvas);
+  }
+
+  /* Matching thin scrollbar for Firefox */
+  @supports (-moz-appearance: none) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) var(--bg-canvas);
+    }
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+}
+
+.editorial-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.editorial-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Editorial prose styling for MDX detail pages */
+.prose-editorial {
+  color: var(--text-secondary);
+  font-size: 1.03rem;
+  line-height: 1.8;
+}
+
+.prose-editorial h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+}
+
+.prose-editorial h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.prose-editorial p {
+  margin-bottom: 1.15rem;
+}
+
+.prose-editorial ul,
+.prose-editorial ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.35rem;
+}
+
+.prose-editorial ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol {
+  list-style-type: decimal;
+}
+
+.prose-editorial li {
+  margin-bottom: 0.45rem;
+}
+
+.prose-editorial a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 3px;
+}
+
+.prose-editorial a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+.prose-editorial strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.prose-editorial code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--bg-subtle);
+  padding: 0.15rem 0.38rem;
+  border-radius: 0.35rem;
+  color: var(--text-primary);
+}

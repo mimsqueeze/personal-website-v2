@@ -1,0 +1,438 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import { profile } from "@/data/profile";
+import {
+  education,
+  experienceEntries,
+  researchEntries,
+  teachingEntry,
+} from "@/data/career";
+import easySmap from "@/assets/images/easy_smap.svg";
+import accuracySvg from "@/assets/images/accuracy.svg";
+import cvprFigure from "@/assets/images/cvpr-personalization-figure.jpg";
+import capitalOneLogo from "@/assets/images/capital-one-logo.png";
+import umdLogo from "@/assets/images/umd_logo.png";
+
+const allProjects = await getCollection("projects");
+const selectedProjects = allProjects
+  .filter((p) => p.data.featuredOnWork)
+  .sort((a, b) => (a.data.workOrder ?? 99) - (b.data.workOrder ?? 99));
+
+const jumpLinks = [
+  { label: "Experience", href: "#experience" },
+  { label: "Research", href: "#research" },
+  { label: "Teaching", href: "#teaching" },
+  { label: "Selected Projects", href: "#selected-projects" },
+  { label: "Education & Awards", href: "#education" },
+];
+---
+
+<BaseLayout
+  title="Work"
+  description="Professional experience, ML research, teaching, education, and selected engineering projects of minsi hu."
+>
+  <!-- PAGE HEADER -->
+  <section class="mx-auto max-w-5xl px-6 pb-8 pt-14">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <h1 class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+          Work & Background
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          href={profile.resumePath}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-accent"
+        >
+          View Resume PDF ↗
+        </a>
+        <a
+          href={profile.resumePath}
+          download="Minsi_Hu_Resume.pdf"
+          class="rounded-full border border-hairline-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent-border hover:text-accent"
+        >
+          Download
+        </a>
+      </div>
+    </div>
+
+    <!-- Jump Links -->
+    <nav
+      aria-label="Work sections"
+      class="mt-8 flex flex-wrap gap-2 border-y border-hairline py-3.5"
+    >
+      {
+        jumpLinks.map((link) => (
+          <a
+            href={link.href}
+            class="rounded-full px-3 py-1 font-mono text-xs text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="mx-auto max-w-5xl px-6 py-10">
+    <SectionHeader id="experience" title="Experience" />
+    <div class="space-y-5">
+      {
+        experienceEntries.map((entry) => (
+          <article class="editorial-card p-6 sm:p-7">
+            <div class="grid items-center gap-6 md:grid-cols-12">
+              <div class="md:col-span-9">
+                <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+                  <div>
+                    <h3 class="font-display text-2xl font-medium text-ink">{entry.role}</h3>
+                    <p class="mt-0.5 text-sm font-medium text-accent">
+                      {entry.organizationUrl ? (
+                        <a
+                          href={entry.organizationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="hover:underline"
+                        >
+                          {entry.organization} ↗
+                        </a>
+                      ) : (
+                        entry.organization
+                      )}
+                      <span class="text-ink-muted"> · {entry.location}</span>
+                    </p>
+                  </div>
+                  <span class="font-mono text-xs text-ink-muted">{entry.period}</span>
+                </div>
+
+                <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
+                  {entry.summary}
+                </p>
+
+                {entry.highlights.length > 0 && (
+                  <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-secondary">
+                    {entry.highlights.map((bullet) => <li>{bullet}</li>)}
+                  </ul>
+                )}
+
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  {entry.tags.map((tag) => (
+                    <span class="rounded-md border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {entry.organization === "Capital One" && (
+                <div class="flex items-center justify-start md:col-span-3 md:justify-end">
+                  <div class="rounded-xl border border-hairline bg-white px-5 py-4">
+                    <Image
+                      src={capitalOneLogo}
+                      alt="Capital One logo"
+                      width={240}
+                      class="h-12 w-auto object-contain sm:h-14"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section class="mx-auto max-w-5xl px-6 py-10">
+    <SectionHeader id="research" title="Research" />
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        researchEntries.map((entry, idx) => (
+          <article class="editorial-card flex flex-col justify-between p-6 sm:p-7">
+            <div>
+              <div class="mb-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-hairline bg-white p-0.5">
+                    <Image
+                      src={umdLogo}
+                      alt="University of Maryland seal"
+                      width={56}
+                      class="h-full w-full object-contain"
+                    />
+                  </div>
+                  <span class="font-mono text-xs text-ink-muted">{entry.period}</span>
+                </div>
+                {entry.advisor && (
+                  <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] text-accent">
+                    {entry.advisor}
+                  </span>
+                )}
+              </div>
+
+              <h3 class="font-display text-xl font-medium leading-snug text-ink sm:text-[1.375rem]">
+                {entry.labUrl ? (
+                  <a
+                    href={entry.labUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="transition-colors hover:text-accent"
+                  >
+                    {entry.lab} ↗
+                  </a>
+                ) : (
+                  entry.lab
+                )}
+              </h3>
+              <p class="mt-0.5 text-sm font-medium text-ink-secondary">{entry.role}</p>
+              <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
+                {entry.summary}
+              </p>
+
+              <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-secondary">
+                {entry.highlights.map((bullet) => <li>{bullet}</li>)}
+              </ul>
+
+              {entry.papers && entry.papers.length > 0 && (
+                <div class="mt-4 flex flex-wrap gap-2">
+                  {entry.papers.map((paper) => (
+                    <a
+                      href={paper.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+                    >
+                      <span class="font-mono text-[11px]">{paper.venue}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{paper.label} ↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {idx === 0 && (
+                <a
+                  href="https://arxiv.org/pdf/2606.00351"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-5 block overflow-hidden rounded-xl border border-hairline bg-white p-2.5 transition-colors hover:border-accent-border"
+                >
+                  <Image
+                    src={cvprFigure}
+                    alt="Multi-subject text-to-image personalization results from CVPR 2026 research"
+                    width={900}
+                    widths={[560, 900]}
+                    sizes="(max-width: 768px) 100vw, 480px"
+                    class="h-auto w-full rounded-md"
+                  />
+                </a>
+              )}
+
+              {idx === 1 && (
+                <a
+                  href="https://ieeexplore.ieee.org/abstract/document/10782848"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-5 grid grid-cols-5 items-center gap-2 rounded-xl border border-hairline bg-canvas p-3 transition-colors hover:border-accent-border"
+                >
+                  <Image
+                    src={easySmap}
+                    alt="EEG functional connectivity scalp map visualization from EMBC 2024 research"
+                    class="col-span-3 h-auto w-full rounded-md"
+                  />
+                  <Image
+                    src={accuracySvg}
+                    alt="Mental workload classification accuracy plot from EMBC 2024 research"
+                    class="col-span-2 h-auto w-full rounded-md"
+                  />
+                </a>
+              )}
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-1.5">
+              {entry.tags.map((tag) => (
+                <span class="rounded-md border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- TEACHING -->
+  <section class="mx-auto max-w-5xl px-6 py-10">
+    <SectionHeader id="teaching" title="Teaching" />
+    <article class="editorial-card p-6 sm:p-7">
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
+        <div>
+          <h3 class="font-display text-2xl font-medium text-ink">{teachingEntry.role}</h3>
+          <p class="mt-0.5 text-sm font-medium text-accent">
+            <a
+              href={teachingEntry.organizationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:underline"
+            >
+              {teachingEntry.organization} ↗
+            </a>
+          </p>
+        </div>
+        <span class="font-mono text-xs text-ink-muted">{teachingEntry.period}</span>
+      </div>
+
+      <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{teachingEntry.summary}</p>
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-secondary">
+        {teachingEntry.highlights.map((bullet) => <li>{bullet}</li>)}
+      </ul>
+
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {
+          teachingEntry.tags.map((tag) => (
+            <span class="rounded-md border border-hairline bg-canvas px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+              {tag}
+            </span>
+          ))
+        }
+      </div>
+    </article>
+  </section>
+
+  <!-- SELECTED PROJECTS -->
+  <section class="mx-auto max-w-5xl px-6 py-10">
+    <SectionHeader id="selected-projects" title="Selected Projects">
+      <a
+        slot="action"
+        href="/projects"
+        class="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+      >
+        View all {allProjects.length} projects →
+      </a>
+    </SectionHeader>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {selectedProjects.map((project) => <ProjectCard project={project} compact />)}
+    </div>
+  </section>
+
+  <!-- EDUCATION & AWARDS -->
+  <section class="mx-auto max-w-5xl px-6 py-10">
+    <SectionHeader id="education" title="Education & Honors" />
+    <div class="grid gap-6 md:grid-cols-12">
+      <div class="editorial-card p-6 sm:p-7 md:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-hairline bg-white p-1">
+              <Image
+                src={umdLogo}
+                alt="University of Maryland seal"
+                width={88}
+                class="h-full w-full object-contain"
+              />
+            </div>
+            <h3 class="font-display text-2xl font-medium text-ink">
+              {education.institution}
+            </h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-full bg-accent-soft px-3 py-0.5 font-mono text-xs font-medium text-accent">
+              M.S. GPA {education.gpa}
+            </span>
+            <span class="rounded-full bg-subtle px-3 py-0.5 font-mono text-xs font-medium text-ink-secondary">
+              B.S. GPA {education.undergradGpa}
+            </span>
+          </div>
+        </div>
+
+        <ul class="mt-5 space-y-3">
+          {
+            education.degrees.map((deg) => (
+              <li class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+                <span class="text-sm font-medium text-ink">{deg.degree}</span>
+                <span class="font-mono text-xs text-ink-muted">{deg.period}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="mt-6 border-t border-hairline pt-4">
+          <p class="eyebrow mb-2.5">Favorite Coursework</p>
+          <div class="flex flex-wrap gap-1.5">
+            {
+              education.coursework.map((course) => (
+                <span
+                  class:list={[
+                    "rounded-md px-2.5 py-1 text-xs font-medium",
+                    course.level === "MS"
+                      ? "bg-accent-soft text-accent"
+                      : "bg-subtle text-ink-secondary",
+                  ]}
+                >
+                  {course.name}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="editorial-card flex flex-col justify-between p-6 sm:p-7 md:col-span-5">
+        <div>
+          <p class="eyebrow mb-3">Honors & Awards</p>
+          <ul class="space-y-4">
+            {
+              education.awards.map((award) => (
+                <li class="border-l-2 border-accent-border pl-4">
+                  <p class="text-sm font-medium text-ink">{award.title}</p>
+                  <p class="mt-0.5 font-mono text-xs text-ink-muted">{award.date}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="mt-8 rounded-xl border border-hairline bg-canvas p-4">
+          <p class="eyebrow mb-1.5">Get in Touch</p>
+          <p class="text-xs leading-relaxed text-ink-secondary">
+            Feel free to reach out to me via{" "}
+            <a
+              href={`mailto:${profile.email}`}
+              class="font-medium text-accent underline underline-offset-2"
+            >
+              email
+            </a>
+            ,{" "}
+            <a
+              href="https://www.linkedin.com/in/minsi-hu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-accent underline underline-offset-2"
+            >
+              LinkedIn
+            </a>
+            , or{" "}
+            <a
+              href={profile.discord.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-accent underline underline-offset-2"
+            >
+              Discord
+            </a>
+            !
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

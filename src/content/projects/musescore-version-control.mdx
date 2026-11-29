@@ -1,0 +1,24 @@
+---
+title: "MuseScore Version Control"
+tagline: "Git-backed semantic version control and visual merge resolver for MuseScore Studio 4."
+summary: "Building a semantic diff and 3-way visual merge conflict resolver for .mscz sheet music files with 0 ms vertical-column SVG score stitching and automated MuseScore 4 CLI engraving."
+date: "2026 – Present"
+status: "active"
+stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Node.js", "MuseScore 4 CLI"]
+domainTags: ["Music Tech", "Systems", "Web"]
+featuredOnWork: true
+workOrder: 3
+repoUrl: "https://github.com/mimsqueeze/musescore-version-control"
+coverGif: "/images/musescore-version-control.gif"
+coverAlt: "Animated demo of MuseScore Version Control resolving 3-way musical merge conflicts on engraved sheet music staves"
+---
+
+## Why I'm Building It
+
+Sheet music files (`.mscz`) are compressed XML archives, which makes standard Git diffs unreadable and merge conflicts nearly impossible to resolve safely across multi-instrument scores. **MuseScore Version Control** brings Git workflows to composers and arrangers with a musical, visual conflict resolver.
+
+## Architecture & Engineering Highlights
+
+- **Semantic 3-Way Musical Diff & Review**: Unpacks `.mscz` / `.mscx` scores deterministically and surfaces every modified header, metadata field, or contiguous musical phrase (`mm. 9–16`) chronologically by starting measure—requiring explicit manual review against `Base` so vertical harmony across instruments is never silently corrupted.
+- **0 ms Exact Horizontal Score Stitching**: Renders `Base`, `Ours`, `Theirs`, and cross-staff overlap combinations in a single MuseScore 4 batch job, then stitches contiguous full-height vertical SVG measure columns edge-to-edge in real time without needing the MuseScore app open.
+- **Interactive Visual Resolver**: TypeScript monorepo (`core`, `cli`, `web`) with continuous horizontal and multi-page views, clickable option cards, keyboard shortcuts (`1`–`3`, `←`/`→`), and headless CLI optimizations for fast silent SVG/`.mpos` exports.

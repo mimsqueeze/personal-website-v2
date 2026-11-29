@@ -1,0 +1,25 @@
+---
+title: "MuseScore Rich Presence"
+tagline: "Standalone Discord Rich Presence companion for MuseScore Studio."
+summary: "Cross-platform desktop companion packaged as a Node Single Executable Application (SEA) that broadcasts live MuseScore Studio score metadata to Discord."
+date: "2025 – 2026"
+status: "active"
+stack: ["JavaScript", "Node.js", "Discord RPC", "GitHub Actions", "Windows / macOS"]
+domainTags: ["Music Tech", "Systems"]
+featuredOnWork: true
+workOrder: 4
+repoUrl: "https://github.com/Mimsqueeze/musescore-rich-presence"
+coverGif: "/images/musescore-rich-presence.gif"
+coverFit: "contain-padded"
+coverBg: "#1e1f22"
+coverAlt: "Animated Discord Rich Presence showing Playing MuseScore Studio rotating through subtitle, composer, instruments, measures, key signature, and tempo"
+---
+
+## Overview
+
+When arranging or transcribing sheet music in **MuseScore Studio**, Discord doesn't natively know what score you're working on. I built a lightweight companion utility that detects active MuseScore sessions and updates Discord Rich Presence automatically.
+
+## Engineering Highlights
+
+- **Zero-dependency distribution**: Packaged as standalone Windows and macOS executables using Node.js Single Executable Applications (SEA) with automated GitHub Actions releases.
+- **Clean setup experience**: Interactive CLI setup flow for auto-start and preferences without needing Node installed.

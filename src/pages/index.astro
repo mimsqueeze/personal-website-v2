@@ -1,0 +1,193 @@
+---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import { profile } from "@/data/profile";
+import { education, experienceEntries, researchEntries, teachingEntry } from "@/data/career";
+import headshot from "@/assets/images/minsi_headshot.png";
+
+const allProjects = await getCollection("projects");
+const featuredProjects = allProjects
+  .filter((p) => p.data.featuredOnWork)
+  .sort((a, b) => (a.data.workOrder ?? 99) - (b.data.workOrder ?? 99));
+
+const currentRole = experienceEntries[0];
+---
+
+<BaseLayout>
+  <!-- HERO -->
+  <section class="mx-auto max-w-5xl px-6 pb-14 pt-14 sm:pt-20">
+    <div class="grid items-center gap-10 md:grid-cols-12">
+      <div class="md:col-span-7">
+        <p class="eyebrow mb-3">{profile.roleLine}</p>
+        <h1 class="font-display text-4xl font-medium leading-[1.12] tracking-tight text-ink sm:text-5xl">
+          {profile.heroHeadline}
+        </h1>
+
+        <div class="mt-6 space-y-4 text-base leading-relaxed text-ink-secondary">
+          {profile.heroBio.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="/work"
+            class="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-accent"
+          >
+            Experience & Research →
+          </a>
+          <a
+            href="/projects"
+            class="rounded-full border border-hairline-strong bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent-border hover:text-accent"
+          >
+            Browse Projects
+          </a>
+          <a
+            href={profile.resumePath}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-full px-3 py-2 text-sm font-medium text-ink-secondary underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-ink"
+          >
+            Resume PDF ↗
+          </a>
+        </div>
+
+        <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-5 text-xs text-ink-muted">
+          <a
+            href="https://github.com/Mimsqueeze"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono transition-colors hover:text-ink"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/minsi-hu/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono transition-colors hover:text-ink"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={profile.discord.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono transition-colors hover:text-ink"
+          >
+            Discord ({profile.discord.handle})
+          </a>
+          <a
+            href={`mailto:${profile.email}`}
+            class="font-mono transition-colors hover:text-ink"
+          >
+            {profile.email}
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-5">
+        <div class="editorial-card overflow-hidden">
+          <Image
+            src={headshot}
+            alt="Portrait of minsi hu"
+            width={760}
+            widths={[420, 760]}
+            sizes="(max-width: 768px) 90vw, 400px"
+            priority
+            class="aspect-[4/5] w-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKGROUND AT A GLANCE -->
+  <section class="mx-auto max-w-5xl px-6 py-8">
+    <SectionHeader title="Background">
+      <a
+        slot="action"
+        href="/work"
+        class="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+      >
+        Full work & CV →
+      </a>
+    </SectionHeader>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <a href="/work#experience" class="editorial-card editorial-card-interactive group p-6">
+        <div class="flex items-center justify-between gap-2">
+          <p class="eyebrow">Industry</p>
+          <span class="font-mono text-[11px] text-ink-muted">{currentRole.period}</span>
+        </div>
+        <h3 class="mt-2 font-display text-2xl font-medium text-ink transition-colors group-hover:text-accent">
+          {currentRole.role} @ {currentRole.organization}
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          Software engineer working on Android and digital wallet integrations for the
+          Capital One Mobile Banking App (Google Pay, Apple Pay, PayPal, and Paze).
+        </p>
+      </a>
+
+      <a href="/work#research" class="editorial-card editorial-card-interactive group p-6">
+        <div class="flex items-center justify-between gap-2">
+          <p class="eyebrow">Research</p>
+          <span class="font-mono text-[11px] text-ink-muted">UMD · 2024 – 2026</span>
+        </div>
+        <h3 class="mt-2 font-display text-2xl font-medium text-ink transition-colors group-hover:text-accent">
+          Generative AI & Neural Signals
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          Worked with {researchEntries[0].advisor} in the {researchEntries[0].lab} on
+          multi-subject image synthesis (CVPR 2026) &amp; agentic video generation, plus EEG ML at NMCL (EMBC 2024).
+        </p>
+      </a>
+
+      <a href="/work#teaching" class="editorial-card editorial-card-interactive group p-6">
+        <div class="flex items-center justify-between gap-2">
+          <p class="eyebrow">Teaching</p>
+          <span class="font-mono text-[11px] text-ink-muted">3,600+ Students</span>
+        </div>
+        <h3 class="mt-2 font-display text-2xl font-medium text-ink transition-colors group-hover:text-accent">
+          {teachingEntry.role}
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          Instructed CMSC389E (Digital Logic Design Through Minecraft) and served as TA for
+          CMSC132, CMSC216, CMSC330, and STAT410 at UMD.
+        </p>
+      </a>
+
+      <a href="/work#education" class="editorial-card editorial-card-interactive group p-6">
+        <div class="flex items-center justify-between gap-2">
+          <p class="eyebrow">Education</p>
+          <span class="font-mono text-[11px] text-accent">GPA {education.gpa}</span>
+        </div>
+        <h3 class="mt-2 font-display text-2xl font-medium text-ink transition-colors group-hover:text-accent">
+          University of Maryland
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          M.S. in Computer Science (2026), B.S. in Computer Science (2025), and B.S.
+          in Mathematics (2025). Recipient of the Grant Family Award &amp; Capital One Dean's Scholarship.
+        </p>
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURED PROJECTS -->
+  <section class="mx-auto max-w-5xl px-6 py-12">
+    <SectionHeader title="Featured Projects">
+      <a
+        slot="action"
+        href="/projects"
+        class="font-mono text-xs font-medium text-accent transition-colors hover:text-accent-hover"
+      >
+        Browse all {allProjects.length} projects →
+      </a>
+    </SectionHeader>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>

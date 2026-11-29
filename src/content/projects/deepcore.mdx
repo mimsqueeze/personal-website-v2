@@ -1,0 +1,24 @@
+---
+title: "DeepCore"
+tagline: "A neural network library built from scratch in C++ and CUDA."
+summary: "Engineered a neural network framework from scratch in C++ and CUDA to accelerate tensor operations on the GPU, reaching 98%+ accuracy on MNIST."
+date: "2024"
+status: "completed"
+stack: ["C++", "CUDA", "GPU Computing", "Linear Algebra"]
+domainTags: ["ML / AI", "Systems"]
+featuredOnWork: true
+workOrder: 1
+repoUrl: "https://github.com/Mimsqueeze/DeepCore"
+coverGif: "/images/deepcore-teaser.gif"
+coverAlt: "Animated DeepCore C++ and CUDA neural network forward pass and backpropagation diagram"
+---
+
+## Why I Built It
+
+Frameworks like PyTorch make training neural networks ergonomic, which also hides much of the underlying math and GPU execution model. I built **DeepCore** from scratch in C++ and NVIDIA CUDA to bridge mathematical intuition with real GPU systems engineering.
+
+## What's Inside
+
+- **Custom CUDA kernels** for parallelized tensor operations, matrix multiplication, activations, and loss computations.
+- **Explicit autodiff & backpropagation**: Implemented forward propagation, Jacobian derivations, gradient descent, and chain-rule updates directly without high-level ML libraries.
+- **Validation**: Trained and evaluated on the MNIST handwritten digit benchmark, achieving **over 98% test accuracy**.

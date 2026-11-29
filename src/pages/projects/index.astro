@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => {
+  const workDiff = Number(b.data.featuredOnWork) - Number(a.data.featuredOnWork);
+  if (workDiff !== 0) return workDiff;
+  return (a.data.workOrder ?? 99) - (b.data.workOrder ?? 99);
+});
+---
+
+<BaseLayout
+  title="Projects"
+  description="Technical and creative projects by minsi hu spanning machine learning, CUDA systems, music tech, and gaming tools."
+>
+  <section class="mx-auto max-w-5xl px-6 pb-8 pt-14">
+    <h1 class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+      Projects
+    </h1>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-6 pb-16 pt-2">
+    <div class="grid gap-6 md:grid-cols-2">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>

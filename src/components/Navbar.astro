@@ -1,0 +1,99 @@
+---
+import { profile } from "@/data/profile";
+import MobileMenu from "@/components/MobileMenu";
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: "Home", href: "/", match: (p: string) => p === "/" },
+  {
+    label: "Work",
+    href: "/work",
+    match: (p: string) => p.startsWith("/work"),
+  },
+  {
+    label: "Projects",
+    href: "/projects",
+    match: (p: string) => p.startsWith("/projects"),
+  },
+  {
+    label: "Personal",
+    href: "/personal",
+    match: (p: string) => p.startsWith("/personal"),
+  },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-hairline bg-canvas/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+    <!-- Brand -->
+    <a
+      href="/"
+      class="group flex items-center gap-2.5 text-ink transition-colors hover:text-accent"
+    >
+      <span
+        class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-hairline bg-surface p-0.5 shadow-xs transition-all group-hover:scale-105 group-hover:border-accent-border"
+      >
+        <img
+          src="/favicon.svg?v=4"
+          alt=""
+          width="36"
+          height="36"
+          class="h-full w-full object-contain [image-rendering:pixelated]"
+        />
+      </span>
+      <span class="font-display text-lg font-medium tracking-tight">
+        {profile.name}
+      </span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+      {
+        navItems.map((item) => {
+          const isActive = item.match(pathname);
+          return (
+            <a
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              class:list={[
+                "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                isActive
+                  ? "bg-surface text-ink shadow-xs ring-1 ring-hairline"
+                  : "text-ink-secondary hover:bg-subtle hover:text-ink",
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Desktop Quick Action -->
+    <div class="hidden items-center gap-3 md:flex">
+      <a
+        href="https://github.com/Mimsqueeze"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono text-xs text-ink-muted transition-colors hover:text-ink"
+      >
+        GitHub ↗
+      </a>
+      <span class="text-hairline-strong" aria-hidden="true">/</span>
+      <a
+        href={profile.resumePath}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent"
+      >
+        Resume
+      </a>
+    </div>
+
+    <!-- Mobile Menu Island -->
+    <div class="md:hidden">
+      <MobileMenu client:load currentPath={pathname} resumePath={profile.resumePath} />
+    </div>
+  </div>
+</header>
