@@ -55,17 +55,37 @@ const initialDuration = formatSec(
             student-run ensemble. As Webmaster, maintained the orchestra website, streamlined
             sheet music access for members, and managed the ensemble's music library.
           </p>
-          <p class="mt-3 font-mono text-[11px] text-ink-muted">
-            Photo:{" "}
-            <a
-              href="https://galleries.kenrubinphotography.com/gamersymphonyorchestra/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline decoration-hairline-strong underline-offset-4 hover:text-ink"
-            >
-              Ken Rubin Photography ↗
-            </a>
-          </p>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div class="flex flex-wrap gap-2">
+              <a
+                href="https://umd.gamersymphony.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+              >
+                <span>GSO Website ↗</span>
+              </a>
+              <a
+                href="https://www.twitch.tv/gamersymphonyumd/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-white"
+              >
+                <span>Twitch ↗</span>
+              </a>
+            </div>
+            <p class="font-mono text-[11px] text-ink-muted sm:text-right">
+              Photo:{" "}
+              <a
+                href="https://galleries.kenrubinphotography.com/gamersymphonyorchestra/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-hairline-strong underline-offset-4 hover:text-ink"
+              >
+                Ken Rubin Photography ↗
+              </a>
+            </p>
+          </div>
         </div>
         <div class="h-full border-t border-hairline bg-subtle md:col-span-5 md:border-l md:border-t-0">
           <Image
@@ -74,7 +94,7 @@ const initialDuration = formatSec(
             width={760}
             widths={[480, 760]}
             sizes="(max-width: 768px) 100vw, 420px"
-            class="h-full w-full object-cover"
+            class="aspect-[16/10] h-full w-full object-cover object-[50%_20%]"
           />
         </div>
       </div>
@@ -138,7 +158,7 @@ const initialDuration = formatSec(
             width={760}
             widths={[480, 760]}
             sizes="(max-width: 768px) 100vw, 420px"
-            class="h-full w-full object-cover object-center"
+            class="aspect-[16/10] h-full w-full object-cover object-center"
           />
         </div>
       </div>
@@ -178,39 +198,69 @@ const initialDuration = formatSec(
 
       <!-- Interactive Multi-Score Sheet Music Player -->
       <div class="border-t border-hairline bg-[#f8f4e8]" data-score-preview>
-        <!-- Score Selector Tabs -->
-        <div
-          role="tablist"
-          aria-label="Choose a score arrangement to preview"
-          class="flex flex-wrap items-center gap-1.5 border-b border-stone-900/10 bg-[#ece6d8] px-5 py-2.5 sm:px-7"
-        >
-          {
-            arrangedScores.map((score, idx) => (
-              <button
-                type="button"
-                role="tab"
-                data-score-tab={score.id}
-                aria-selected={idx === 0 ? "true" : "false"}
-                class:list={[
-                  "inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
-                  idx === 0
-                    ? "border-stone-900 bg-stone-900 font-medium text-[#f8f4e8]"
-                    : "border-stone-900/15 bg-white/70 font-medium text-stone-700 hover:border-stone-900/30 hover:bg-white",
-                ]}
-              >
-                <span>{score.shortTitle}</span>
-                <span
-                  data-tab-sub
+        <!-- Score Selector Tabs (Single-Line Horizontally Scrollable Rail) -->
+        <div class="relative border-b border-stone-900/10 bg-[#ece6d8]">
+          <div
+            data-tab-scroller
+            role="tablist"
+            aria-label="Choose a score arrangement to preview"
+            class="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto scroll-smooth px-5 py-2.5 sm:px-6"
+          >
+            {
+              arrangedScores.map((score, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  data-score-tab={score.id}
+                  aria-selected={idx === 0 ? "true" : "false"}
                   class:list={[
-                    "font-mono text-[10px]",
-                    idx === 0 ? "text-stone-300" : "text-stone-500",
+                    "inline-flex shrink-0 cursor-pointer items-baseline gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors",
+                    idx === 0
+                      ? "border-stone-900 bg-stone-900 font-medium text-[#f8f4e8]"
+                      : "border-stone-900/15 bg-white/70 font-medium text-stone-700 hover:border-stone-900/30 hover:bg-white",
                   ]}
                 >
-                  {score.sourceWork}
-                </span>
-              </button>
-            ))
-          }
+                  <span>{score.shortTitle}</span>
+                  <span
+                    data-tab-sub
+                    class:list={[
+                      "font-mono text-[10px]",
+                      idx === 0 ? "text-stone-300" : "text-stone-500",
+                    ]}
+                  >
+                    {score.sourceWork}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div
+            data-tab-edge-left
+            class="pointer-events-none absolute inset-y-0 left-0 flex items-center bg-gradient-to-r from-[#ece6d8] via-[#ece6d8]/90 to-transparent pl-2 pr-6 opacity-0 transition-opacity duration-200"
+          >
+            <button
+              type="button"
+              data-tab-prev
+              aria-label="Scroll score tabs left"
+              class="pointer-events-auto flex h-6 w-6 items-center justify-center rounded-full border border-stone-900/15 bg-white/90 font-mono text-xs text-stone-700 shadow-xs transition-colors hover:border-stone-900/30 hover:bg-white"
+            >
+              ‹
+            </button>
+          </div>
+          <div
+            data-tab-edge-right
+            class="pointer-events-none absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-[#ece6d8] via-[#ece6d8]/90 to-transparent pl-6 pr-2 opacity-0 transition-opacity duration-200"
+          >
+            <button
+              type="button"
+              data-tab-next
+              aria-label="Scroll score tabs right"
+              class="pointer-events-auto flex h-6 w-6 items-center justify-center rounded-full border border-stone-900/15 bg-white/90 font-mono text-xs text-stone-700 shadow-xs transition-colors hover:border-stone-900/30 hover:bg-white"
+            >
+              ›
+            </button>
+          </div>
         </div>
 
         <!-- Playback & Metadata Header Bar -->
@@ -451,6 +501,11 @@ const initialDuration = formatSec(
         const scroller = root.querySelector<HTMLElement>("[data-score-scroller]");
         const strip = root.querySelector<HTMLElement>("[data-score-strip]");
         const tilesHost = root.querySelector<HTMLElement>("[data-score-tiles]");
+        const tabScroller = root.querySelector<HTMLElement>("[data-tab-scroller]");
+        const tabEdgeLeft = root.querySelector<HTMLElement>("[data-tab-edge-left]");
+        const tabEdgeRight = root.querySelector<HTMLElement>("[data-tab-edge-right]");
+        const tabPrevBtn = root.querySelector<HTMLButtonElement>("[data-tab-prev]");
+        const tabNextBtn = root.querySelector<HTMLButtonElement>("[data-tab-next]");
         const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-score-tab]")];
         const titleEl = root.querySelector<HTMLElement>("[data-score-title]");
         const ensembleEl = root.querySelector<HTMLElement>("[data-score-ensemble]");
@@ -713,8 +768,54 @@ const initialDuration = formatSec(
           tab.addEventListener("click", () => {
             const id = tab.dataset.scoreTab;
             if (id) selectScore(id);
+            tab.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
           });
         });
+
+        if (tabScroller) {
+          const updateTabEdges = () => {
+            const maxTabScroll = Math.max(0, tabScroller.scrollWidth - tabScroller.clientWidth);
+            const showLeft = tabScroller.scrollLeft > 4;
+            const showRight = tabScroller.scrollLeft < maxTabScroll - 4;
+            if (tabEdgeLeft) {
+              tabEdgeLeft.style.opacity = showLeft ? "1" : "0";
+              tabEdgeLeft.style.pointerEvents = showLeft ? "" : "none";
+            }
+            if (tabEdgeRight) {
+              tabEdgeRight.style.opacity = showRight ? "1" : "0";
+              tabEdgeRight.style.pointerEvents = showRight ? "" : "none";
+            }
+            if (tabPrevBtn) tabPrevBtn.style.pointerEvents = showLeft ? "auto" : "none";
+            if (tabNextBtn) tabNextBtn.style.pointerEvents = showRight ? "auto" : "none";
+          };
+
+          tabScroller.addEventListener("scroll", updateTabEdges, { passive: true });
+          window.addEventListener("resize", updateTabEdges);
+          requestAnimationFrame(updateTabEdges);
+
+          tabPrevBtn?.addEventListener("click", () => {
+            tabScroller.scrollBy({ left: -240, behavior: "smooth" });
+          });
+          tabNextBtn?.addEventListener("click", () => {
+            tabScroller.scrollBy({ left: 240, behavior: "smooth" });
+          });
+
+          tabScroller.addEventListener(
+            "wheel",
+            (e) => {
+              if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+              const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+              const maxTabScroll = tabScroller.scrollWidth - tabScroller.clientWidth;
+              const canRight = delta > 0 && tabScroller.scrollLeft < maxTabScroll - 1;
+              const canLeft = delta < 0 && tabScroller.scrollLeft > 1;
+              if (canRight || canLeft) {
+                e.preventDefault();
+                tabScroller.scrollLeft += delta;
+              }
+            },
+            { passive: false },
+          );
+        }
 
         const togglePlayback = () => {
           hasActivated = true;

@@ -484,3 +484,12 @@
   background-color: rgba(68, 64, 60, 0.78);
   border-width: 2px;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
