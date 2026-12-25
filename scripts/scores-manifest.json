@@ -1,0 +1,151 @@
+{
+  "scores": [
+    {
+      "id": "gwen",
+      "collection": "arrangements",
+      "sourceFile": "small ensemble/Gwen, The Hallowed Seamstress.mscz",
+      "title": "Gwen, The Hallowed Seamstress",
+      "shortTitle": "Gwen",
+      "sourceWork": "League of Legends",
+      "ensemble": "Piano, Soprano & String Quartet",
+      "musescoreUrl": "https://musescore.com/user/40414276/scores/41075937",
+      "youtubeLinks": [
+        { "label": "YouTube", "url": "https://www.youtube.com/watch?v=ZJK0gG-WSUc" }
+      ],
+      "audioFile": "gwen-hallowed-seamstress.mp3",
+      "tileDir": "gwen-score",
+      "numTiles": 8,
+      "pxH": 500,
+      "viewportHeight": 430,
+      "exportPdf": false
+    },
+    {
+      "id": "where-wind-whispers",
+      "collection": "arrangements",
+      "sourceFile": "small ensemble/Where Wind Whispers & Wind-kissed Haven.mscz",
+      "title": "Where Wind Whispers & Wind-kissed Haven",
+      "shortTitle": "Where Wind Whispers",
+      "sourceWork": "Wuthering Waves",
+      "ensemble": "Flute, Piano, Harp & String Quintet",
+      "musescoreUrl": "https://musescore.com/user/40414276/scores/41076726",
+      "youtubeLinks": [
+        { "label": "YouTube", "url": "https://youtu.be/0_nCoNi6-Ko" }
+      ],
+      "audioFile": "where-wind-whispers.mp3",
+      "tileDir": "where-wind-whispers-score",
+      "numTiles": 7,
+      "pxH": 520,
+      "viewportHeight": 480,
+      "exportPdf": false
+    },
+    {
+      "id": "overture",
+      "collection": "arrangements",
+      "sourceFile": "small ensemble/OVERTURE.mscz",
+      "title": "OVERTURE",
+      "shortTitle": "OVERTURE",
+      "sourceWork": "Lies of P",
+      "ensemble": "Piano Quartet",
+      "musescoreUrl": "https://musescore.com/user/40414276/scores/41076495",
+      "youtubeLinks": [
+        { "label": "YouTube", "url": "https://youtu.be/GrycjQaR5FI" }
+      ],
+      "audioFile": "overture.mp3",
+      "tileDir": "overture-score",
+      "numTiles": 6,
+      "pxH": 480,
+      "viewportHeight": 390,
+      "exportPdf": false
+    },
+    {
+      "id": "widow-lords",
+      "collection": "arrangements",
+      "sourceFile": "small ensemble/Widow Lords.mscz",
+      "title": "Mantis Lords & Widow",
+      "shortTitle": "Mantis Lords & Widow",
+      "sourceWork": "Hollow Knight / Silksong",
+      "ensemble": "String Orchestra (13 Staves)",
+      "youtubeLinks": [
+        { "label": "Mantis Lords", "url": "https://www.youtube.com/watch?v=Lp5M2BAXwSo" },
+        { "label": "Widow", "url": "https://youtu.be/-xo_ZAUVtkQ" }
+      ],
+      "audioFile": "widow-lords.mp3",
+      "tileDir": "widow-lords-score",
+      "numTiles": 12,
+      "pxH": 560,
+      "viewportHeight": 500,
+      "exportPdf": false
+    },
+    {
+      "id": "etude-1",
+      "collection": "bass-exercises",
+      "sourceFile": "bass/etude 1.mscz",
+      "title": "Bass Etude 1",
+      "shortTitle": "Etude 1",
+      "sourceWork": "Transcribed Etude",
+      "ensemble": "Electric Bass (Notation & Tab)",
+      "hideInstrumentNames": true,
+      "youtubeLinks": [],
+      "audioFile": "etude-1.mp3",
+      "tileDir": "etude-1-score",
+      "numTiles": 1,
+      "pxH": 320,
+      "viewportHeight": 270,
+      "exportPdf": true
+    },
+    {
+      "id": "f-sharp-major-thirds",
+      "collection": "bass-exercises",
+      "sourceFile": "bass/F# Major Thirds.mscz",
+      "title": "F# Major Thirds",
+      "shortTitle": "F# Major Thirds",
+      "sourceWork": "Dexterity Drill",
+      "ensemble": "Electric Bass (Notation & Tab)",
+      "hideInstrumentNames": true,
+      "youtubeLinks": [],
+      "audioFile": "f-sharp-major-thirds.mp3",
+      "tileDir": "f-sharp-major-thirds-score",
+      "numTiles": 1,
+      "pxH": 320,
+      "viewportHeight": 270,
+      "exportPdf": true
+    },
+    {
+      "id": "a-minor-thirds",
+      "collection": "bass-exercises",
+      "sourceFile": "bass/A Minor Thirds.mscz",
+      "title": "A Minor Thirds (Double Thumb)",
+      "shortTitle": "A Minor Thirds",
+      "sourceWork": "Double Thumb Drill",
+      "ensemble": "Electric Bass (Notation & Tab)",
+      "hideInstrumentNames": true,
+      "youtubeLinks": [],
+      "audioFile": "a-minor-thirds.mp3",
+      "tileDir": "a-minor-thirds-score",
+      "numTiles": 1,
+      "pxH": 320,
+      "viewportHeight": 270,
+      "exportPdf": true
+    },
+    {
+      "id": "racing-into-the-night",
+      "collection": "bass-transcriptions",
+      "sourceFile": "bass/racing into the night.mscz",
+      "title": "Racing Into The Night",
+      "shortTitle": "Racing Into The Night",
+      "sourceWork": "YOASOBI",
+      "ensemble": "Electric Bass (Notation & Tab)",
+      "hideInstrumentNames": true,
+      "musescoreUrl": "https://musescore.com/user/40414276/scores/41140656",
+      "youtubeLinks": [
+        { "label": "YouTube", "url": "https://www.youtube.com/watch?v=Uid_uF2dr7Q" }
+      ],
+      "audioFile": "racing-into-the-night.mp3",
+      "tileDir": "racing-into-the-night-score",
+      "numTiles": 1,
+      "pxH": 320,
+      "viewportHeight": 270,
+      "exportPdf": true
+    }
+  ]
+}

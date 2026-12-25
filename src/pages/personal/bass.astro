@@ -1,0 +1,67 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SectionHeader from "@/components/SectionHeader.astro";
+import ScorePlayer from "@/components/ScorePlayer.astro";
+import { bassExercises, bassTranscriptions } from "@/data/scores";
+---
+
+<BaseLayout
+  title="Bass Guitar"
+  description="My personal bass practice hub consisting of drills, etudes, and riffs I found or made!"
+>
+  <!-- PAGE HEADER -->
+  <section class="mx-auto max-w-5xl px-6 pb-8 pt-14">
+    <a
+      href="/personal"
+      class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors hover:text-accent"
+    >
+      ← Back to Personal
+    </a>
+
+    <div class="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <h1 class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+          Bass Guitar
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+          My personal bass practice hub consisting of drills, etudes, and riffs I found or made!
+        </p>
+      </div>
+    </div>
+
+    <!-- Jump Links -->
+    <nav
+      aria-label="Bass sections"
+      class="mt-8 flex flex-wrap gap-2 border-y border-hairline py-3.5"
+    >
+      <a
+        href="#exercises"
+        class="rounded-full px-3 py-1 font-mono text-xs text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+      >
+        Exercises ({bassExercises.length})
+      </a>
+      <a
+        href="#transcriptions"
+        class="rounded-full px-3 py-1 font-mono text-xs text-ink-secondary transition-colors hover:bg-subtle hover:text-ink"
+      >
+        Riffs &amp; Transcriptions ({bassTranscriptions.length})
+      </a>
+    </nav>
+  </section>
+
+  <!-- PRACTICE EXERCISES -->
+  <section class="mx-auto max-w-5xl px-6 py-8">
+    <SectionHeader id="exercises" title="Exercises" />
+    <article class="editorial-card overflow-hidden">
+      <ScorePlayer scores={bassExercises} practiceMode flushTop />
+    </article>
+  </section>
+
+  <!-- RIFFS & TRANSCRIPTIONS -->
+  <section class="mx-auto max-w-5xl px-6 pb-20 pt-8">
+    <SectionHeader id="transcriptions" title="Riffs & Transcriptions" />
+    <article class="editorial-card overflow-hidden">
+      <ScorePlayer scores={bassTranscriptions} practiceMode flushTop />
+    </article>
+  </section>
+</BaseLayout>
