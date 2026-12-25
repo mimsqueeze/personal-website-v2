@@ -457,6 +457,41 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
   }
 
   const activeAudios = new Set<HTMLAudioElement>();
+  const audioBlobUrlPromises = new Map<string, Promise<string>>();
+  const resolvedBlobUrls = new Map<string, string>();
+
+  function getAudioBlobUrl(src: string): Promise<string> {
+    const cached = audioBlobUrlPromises.get(src);
+    if (cached) return cached;
+    const p = fetch(src)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.blob();
+      })
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        resolvedBlobUrls.set(src, url);
+        return url;
+      })
+      .catch((err) => {
+        audioBlobUrlPromises.delete(src);
+        throw err;
+      });
+    audioBlobUrlPromises.set(src, p);
+    return p;
+  }
+
+  function isTimeSeekable(audio: HTMLAudioElement, targetSec: number): boolean {
+    if (targetSec <= 0.1) return true;
+    const sk = audio.seekable;
+    if (!sk || sk.length === 0) return false;
+    for (let i = 0; i < sk.length; i++) {
+      if (targetSec >= sk.start(i) - 0.05 && targetSec <= sk.end(i) + 0.05) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   function formatTime(sec: number): string {
     const clamped = Math.max(0, Math.floor(sec));
@@ -535,9 +570,10 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
 
       // Instantiate Audio directly on the live document so Astro ClientRouter DOMParser swaps
       // never leave an adopted <audio> tag in NETWORK_EMPTY with an empty currentSrc.
+      const resolveAudioSrc = (rawSrc: string) => resolvedBlobUrls.get(rawSrc) ?? rawSrc;
       const audio = new Audio();
       audio.preload = "metadata";
-      audio.src = currentScore.audioSrc;
+      audio.src = resolveAudioSrc(currentScore.audioSrc);
       audio.preservesPitch = true;
 
       activeAudios.add(audio);
@@ -546,12 +582,20 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
       let userManualScrollUntil = 0;
       let hasActivated = false;
       let pendingSeekSec: number | null = null;
+      let seekSeq = 0;
+      let audioUnlocked = false;
+      let userMuted = false;
+      let seekMuting = false;
       let playbackRate = 1;
       let loopAll = false;
       let loopAb = false;
       let loopMeasureA = 1;
       let loopMeasureB = Math.min(4, currentScore.measureCount);
       let shiftPickStage: "a" | "b" = "a";
+
+      const applyMuteState = () => {
+        audio.muted = seekMuting || userMuted || audio.volume === 0;
+      };
 
       const getLoopBounds = () => {
         const startM = Math.min(loopMeasureA, loopMeasureB);
@@ -634,8 +678,94 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
 
       const ensureAudioLoaded = () => {
         if (!audio.currentSrc && audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
-          audio.src = currentScore.audioSrc;
+          audio.src = resolveAudioSrc(currentScore.audioSrc);
         }
+      };
+
+      const waitForMetadata = (el: HTMLAudioElement, mySeq: number): Promise<boolean> => {
+        if (el.readyState >= 1) return Promise.resolve(true);
+        return new Promise((resolve) => {
+          const cleanup = () => {
+            el.removeEventListener("loadedmetadata", onReady);
+            el.removeEventListener("canplay", onReady);
+            el.removeEventListener("error", onErr);
+          };
+          const onReady = () => {
+            cleanup();
+            resolve(seekSeq === mySeq);
+          };
+          const onErr = () => {
+            cleanup();
+            resolve(false);
+          };
+          el.addEventListener("loadedmetadata", onReady, { once: true });
+          el.addEventListener("canplay", onReady, { once: true });
+          el.addEventListener("error", onErr, { once: true });
+        });
+      };
+
+      const clampToDuration = (targetSec: number) =>
+        Number.isFinite(audio.duration) && audio.duration > 0
+          ? Math.min(Math.max(0, targetSec), Math.max(0, audio.duration - 0.05))
+          : Math.max(0, targetSec);
+
+      const upgradeToBlobAndLoad = async (mySeq: number): Promise<boolean> => {
+        audio.pause();
+        try {
+          const blobUrl = await getAudioBlobUrl(currentScore.audioSrc);
+          if (seekSeq !== mySeq) return false;
+          audio.src = blobUrl;
+          audio.playbackRate = playbackRate;
+          audio.preservesPitch = true;
+          audio.load();
+          return await waitForMetadata(audio, mySeq);
+        } catch {
+          return false;
+        }
+      };
+
+      const finishSeekAndPlay = async (targetSec: number, mySeq: number) => {
+        if (seekSeq !== mySeq) return;
+
+        if (audio.readyState < 1) {
+          const ok = await waitForMetadata(audio, mySeq);
+          if (!ok || seekSeq !== mySeq) return;
+        }
+
+        let clampedTarget = clampToDuration(targetSec);
+
+        // On uncached CDN / 200 OK responses without 206 byte-range support, browsers report
+        // seekable = [[0, 0]] and silently clamp currentTime back to 0. Upgrade to an in-memory
+        // Blob URL so random-access seeking works on the very first load.
+        if (!audio.src.startsWith("blob:") && clampedTarget > 0.1 && !isTimeSeekable(audio, clampedTarget)) {
+          const ok = await upgradeToBlobAndLoad(mySeq);
+          if (!ok || seekSeq !== mySeq) return;
+          clampedTarget = clampToDuration(targetSec);
+        }
+
+        audio.currentTime = clampedTarget;
+
+        // Guard against browsers that still silently clamp currentTime to 0 on first seek
+        if (
+          !audio.src.startsWith("blob:") &&
+          clampedTarget > 0.5 &&
+          !audio.seeking &&
+          audio.currentTime < 0.25
+        ) {
+          const ok = await upgradeToBlobAndLoad(mySeq);
+          if (!ok || seekSeq !== mySeq) return;
+          clampedTarget = clampToDuration(targetSec);
+          audio.currentTime = clampedTarget;
+        }
+
+        if (seekSeq !== mySeq) return;
+        pendingSeekSec = null;
+        seekMuting = false;
+        applyMuteState();
+        audio.playbackRate = playbackRate;
+        audio.preservesPitch = true;
+        renderPlayhead(false, clampedTarget);
+        audio.play().catch(() => {});
       };
 
       const seekAndPlay = (targetSec: number) => {
@@ -645,16 +775,58 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
         audio.preservesPitch = true;
         hasActivated = true;
         userManualScrollUntil = 0;
-        if (audio.readyState >= 1) {
-          pendingSeekSec = null;
-          audio.currentTime = targetSec;
-          renderPlayhead(false);
-          audio.play().catch(() => {});
-        } else {
-          pendingSeekSec = targetSec;
-          renderPlayhead(false, targetSec);
-          audio.play().catch(() => {});
+
+        const mySeq = ++seekSeq;
+
+        // Fast synchronous path when metadata is ready and targetSec is seekable
+        if (audio.readyState >= 1 && isTimeSeekable(audio, targetSec)) {
+          const clampedTarget = clampToDuration(targetSec);
+          audio.currentTime = clampedTarget;
+          if (
+            clampedTarget <= 0.5 ||
+            audio.seeking ||
+            Math.abs(audio.currentTime - clampedTarget) < 0.5
+          ) {
+            pendingSeekSec = null;
+            seekMuting = false;
+            applyMuteState();
+            audioUnlocked = true;
+            renderPlayhead(false, clampedTarget);
+            audio.play().catch(() => {});
+            return;
+          }
         }
+
+        // Deferred path: show playhead at clicked measure immediately while awaiting metadata/blob
+        pendingSeekSec = targetSec;
+        renderPlayhead(false, targetSec);
+        syncPlayButton();
+
+        // Keep the HTMLAudioElement gesture-unlocked silently so async play() never fails or
+        // leaks audio from 0:00 before seeking completes.
+        if (!audioUnlocked) {
+          seekMuting = true;
+          applyMuteState();
+          audioUnlocked = true;
+          const unlockPromise = audio.play();
+          if (unlockPromise && typeof unlockPromise.then === "function") {
+            unlockPromise
+              .then(() => {
+                if (seekSeq === mySeq && pendingSeekSec !== null) {
+                  audio.pause();
+                }
+              })
+              .catch(() => {});
+          }
+        } else {
+          audio.pause();
+        }
+
+        if (audio.readyState < 1 && audio.networkState === HTMLMediaElement.NETWORK_IDLE) {
+          audio.load();
+        }
+
+        void finishSeekAndPlay(targetSec, mySeq);
       };
 
       const updateControls = () => {
@@ -738,7 +910,7 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
       };
 
       const syncPlayButton = () => {
-        const playing = !audio.paused && !audio.ended;
+        const playing = (!audio.paused && !audio.ended) || pendingSeekSec !== null;
         if (playIcon) playIcon.classList.toggle("hidden", playing);
         if (pauseIcon) pauseIcon.classList.toggle("hidden", !playing);
         if (playLabel) playLabel.textContent = playing ? "Pause" : "Play";
@@ -774,10 +946,13 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
         const next = catalog.find((s) => s.id === scoreId);
         if (!next || next.id === currentScore.id) return;
 
+        seekSeq++;
         audio.pause();
         stopLoop();
         hasActivated = false;
         pendingSeekSec = null;
+        seekMuting = false;
+        applyMuteState();
         userManualScrollUntil = 0;
         loopAb = false;
 
@@ -889,8 +1064,7 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
           populateLoopSelects(next.measureCount);
         }
 
-        audio.src = next.audioSrc;
-        audio.currentTime = 0;
+        audio.src = resolveAudioSrc(next.audioSrc);
         audio.playbackRate = playbackRate;
         audio.preservesPitch = true;
         scroller.scrollLeft = 0;
@@ -983,7 +1157,7 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
         if (loopAb && !audio.paused) {
           const bounds = getLoopBounds();
           if (bounds && (audio.currentTime < bounds.tStart || audio.currentTime >= bounds.tEnd)) {
-            audio.currentTime = bounds.tStart;
+            seekAndPlay(bounds.tStart);
           }
         }
       });
@@ -1007,7 +1181,19 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
       const togglePlayback = () => {
         ensureAudioLoaded();
         hasActivated = true;
+        if (pendingSeekSec !== null) {
+          seekSeq++;
+          pendingSeekSec = null;
+          seekMuting = false;
+          applyMuteState();
+          audio.pause();
+          syncPlayButton();
+          return;
+        }
         if (audio.paused || audio.ended) {
+          seekSeq++;
+          seekMuting = false;
+          applyMuteState();
           pauseOtherAudios(audio);
           audio.playbackRate = playbackRate;
           audio.preservesPitch = true;
@@ -1024,8 +1210,10 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
             audio.currentTime = 0;
           }
           userManualScrollUntil = 0;
+          audioUnlocked = true;
           audio.play().catch(() => {});
         } else {
+          seekSeq++;
           audio.pause();
         }
       };
@@ -1036,7 +1224,7 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
       audio.volume = lastVolume;
 
       const syncVolumeUi = () => {
-        const effectivelyMuted = audio.muted || audio.volume === 0;
+        const effectivelyMuted = userMuted || audio.volume === 0;
         if (volIcon) volIcon.classList.toggle("hidden", effectivelyMuted);
         if (mutedIcon) mutedIcon.classList.toggle("hidden", !effectivelyMuted);
         if (volumeInput) {
@@ -1048,21 +1236,23 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
       };
 
       muteBtn?.addEventListener("click", () => {
-        if (audio.muted || audio.volume === 0) {
-          audio.muted = false;
+        if (userMuted || audio.volume === 0) {
+          userMuted = false;
           audio.volume = lastVolume > 0 ? lastVolume : 0.5;
         } else {
           lastVolume = audio.volume;
-          audio.muted = true;
+          userMuted = true;
         }
+        applyMuteState();
         syncVolumeUi();
       });
 
       volumeInput?.addEventListener("input", () => {
         const val = Math.min(1, Math.max(0, Number(volumeInput.value)));
         audio.volume = val;
-        audio.muted = val === 0;
+        userMuted = val === 0;
         if (val > 0) lastVolume = val;
+        applyMuteState();
         syncVolumeUi();
       });
 
@@ -1097,16 +1287,11 @@ const speeds = [0.5, 0.75, 0.85, 1] as const;
         renderPlayhead(false);
       });
 
-      const applyPendingSeek = () => {
-        if (pendingSeekSec !== null && audio.readyState >= 1) {
-          const target = pendingSeekSec;
-          pendingSeekSec = null;
-          audio.currentTime = target;
+      audio.addEventListener("loadedmetadata", () => {
+        if (pendingSeekSec === null) {
+          renderPlayhead(false);
         }
-        renderPlayhead(false);
-      };
-      audio.addEventListener("loadedmetadata", applyPendingSeek);
-      audio.addEventListener("canplay", applyPendingSeek);
+      });
 
       scroller.addEventListener("scroll", updateControls, { passive: true });
       window.addEventListener("resize", updateControls);

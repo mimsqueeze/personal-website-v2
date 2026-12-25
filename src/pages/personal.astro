@@ -5,6 +5,9 @@ import ScorePlayer from "@/components/ScorePlayer.astro";
 import gsoCover from "@/assets/images/gamer-symphony-orchestra-cover.jpg";
 import cmsc389eClassPhoto from "@/assets/images/cmsc389e-class-photo.jpg";
 import { arrangedScores, bassExercises, bassTranscriptions } from "@/data/scores";
+
+const bassPreviewScore =
+  bassTranscriptions.find((s) => s.id === "racing-into-the-night") ?? bassTranscriptions[0];
 ---
 
 <BaseLayout
@@ -186,32 +189,36 @@ import { arrangedScores, bassExercises, bassTranscriptions } from "@/data/scores
       <ScorePlayer scores={arrangedScores} />
     </article>
 
-    <article class="editorial-card editorial-card-interactive p-6 sm:p-7">
-      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 class="font-display text-2xl font-medium text-ink">
-              Bass Guitar
-            </h2>
-            <span class="font-mono text-xs text-ink-muted">
-              {bassExercises.length} {bassExercises.length === 1 ? "Exercise" : "Exercises"} ·{" "}
-              {bassTranscriptions.length}{" "}
-              {bassTranscriptions.length === 1 ? "Transcription" : "Transcriptions"}
-            </span>
+    <article class="editorial-card overflow-hidden">
+      <div class="p-6 sm:p-7">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2 class="font-display text-2xl font-medium text-ink">
+                Bass Guitar
+              </h2>
+              <span class="font-mono text-xs text-ink-muted">
+                {bassExercises.length} {bassExercises.length === 1 ? "Exercise" : "Exercises"} ·{" "}
+                {bassTranscriptions.length}{" "}
+                {bassTranscriptions.length === 1 ? "Transcription" : "Transcriptions"}
+              </span>
+            </div>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+              My personal bass practice hub consisting of drills, etudes, and riffs I found or made—with
+              interactive tabs, speed control, A–B measure looping, and printable PDFs.
+            </p>
           </div>
-          <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-            My personal bass practice hub consisting of drills, etudes, and riffs I found or made—with
-            interactive tabs, speed control, A–B measure looping, and printable PDFs.
-          </p>
-        </div>
 
-        <a
-          href="/personal/bass"
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-accent"
-        >
-          <span>Open Practice Hub →</span>
-        </a>
+          <a
+            href="/personal/bass"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-colors hover:bg-accent"
+          >
+            <span>Open Practice Hub →</span>
+          </a>
+        </div>
       </div>
+
+      {bassPreviewScore && <ScorePlayer scores={[bassPreviewScore]} />}
     </article>
   </section>
 </BaseLayout>
